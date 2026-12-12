@@ -1996,6 +1996,207 @@ def news_for(rec, query=None, osm=None):
     return {**empty, "query": None, "note": "No name or address to search the news for"}
 
 
+# ----------------------------------------------------------------------------
+# Police and fire calls for service (public CAD feeds listed in incidents.json)
+# ----------------------------------------------------------------------------
+_INCIDENT_SOURCES = None
+_INCIDENT_CACHE = {}
+_INCIDENT_LOCK = threading.Lock()
+CALL_WINDOWS = (("day", 1), ("week", 7), ("month", 30), ("year", 365))
+BLOCK_RADIUS_M = 45.0          # calls are reported to the hundred block; this is "on this block"
+
+CALL_CATEGORY_RX = [
+    ("fire", re.compile(r"\b(fire|smoke|still|struct|explos|arson|burn|gas leak|odor|odour|hazmat|electrical|wires? down)\b|^=?(still|fire|smoke|invest)\b", re.I)),
+    ("alarm", re.compile(r"alarm|falarm", re.I)),
+    ("medical", re.compile(r"\b(ems|sick|fall|lift|breath|chest|overdose|od\b|unconscious|person ?down|perdwn|seiz|stroke|cardiac|heart|diabet|allerg|preg|bleed|hemorr|psych|faint|abdom|back pain|injur|assault ?inj|assltinj|headache|choking|traumatic|medical)\b|^=?ems", re.I)),
+    ("property", re.compile(r"trespass|vandal|burglar|breaking|b ?& ?e|squat|vacant|theft|larceny|stolen|robbery|arson|graffiti|damage to property|criminal damag|loot", re.I)),
+    ("disorder", re.compile(r"disorder|noise|suspicious|loiter|drug|narcotic|weapon|shots|shooting|gun|assault|fight|domestic|menacing|threat|prostitut|intoxicat|drunk|disturb|riot|harass", re.I)),
+    ("traffic", re.compile(r"traffic|accident|crash|vehicle|parking|dui|ovi|hit ?& ?run|tow|pursuit|road", re.I)),
+    ("admin", re.compile(r"information|admin|status check|bolo|public works|detail|citizen assist|open line|wellbeing|well-?being|welfare|warrant|person wanted|backup|mutual aid|property found|civil|animal|runaway|missing|subject stop|directed patrol|special event|test|cancel", re.I)),
+]
+
+
+def incident_sources():
+    global _INCIDENT_SOURCES
+    if _INCIDENT_SOURCES is None:
+        try:
+            _INCIDENT_SOURCES = json.loads((ROOT / "incidents.json").read_text()).get("sources", [])
+        except Exception:
+            _INCIDENT_SOURCES = []
+    return _INCIDENT_SOURCES
+
+
+def call_category(text):
+    t = text or ""
+    for name, rx in CALL_CATEGORY_RX:
+        if rx.search(t):
+            return name
+    return "other"
+
+
+def _point_in_ring(lat, lng, ring):
+    inside = False
+    n = len(ring)
+    j = n - 1
+    for i in range(n):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > lat) != (yj > lat) and lng < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def _geom_rings(geom):
+    if not geom:
+        return []
+    t, c = geom.get("type"), geom.get("coordinates") or []
+    if t == "Polygon":
+        return [c[0]] if c else []
+    if t == "MultiPolygon":
+        return [p[0] for p in c if p]
+    return []
+
+
+def _seg_distance_m(lat, lng, a, b):
+    """Distance in metres from a point to the segment a-b (both [lng, lat]), flat-earth."""
+    kx = 111_320.0 * math.cos(math.radians(lat))
+    ky = 110_540.0
+    px, py = lng * kx, lat * ky
+    ax, ay = a[0] * kx, a[1] * ky
+    bx, by = b[0] * kx, b[1] * ky
+    dx, dy = bx - ax, by - ay
+    if dx == dy == 0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def parcel_distance_m(lat, lng, geom):
+    """0 when inside the parcel, else metres to its nearest edge."""
+    rings = _geom_rings(geom)
+    if not rings:
+        c = geometry_center(geom)
+        return haversine_m(lat, lng, *c) if c else None
+    for ring in rings:
+        if _point_in_ring(lat, lng, ring):
+            return 0.0
+    best = None
+    for ring in rings:
+        for i in range(len(ring) - 1):
+            d = _seg_distance_m(lat, lng, ring[i], ring[i + 1])
+            best = d if best is None else min(best, d)
+    return best
+
+
+def haversine_m(lat1, lng1, lat2, lng2):
+    r = 6_371_000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp, dl = math.radians(lat2 - lat1), math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def _socrata_rows(src, bbox, since_iso):
+    f = src["fields"]
+    key = (src["id"], tuple(round(v, 4) for v in bbox), since_iso[:10])
+    with _INCIDENT_LOCK:
+        hit = _INCIDENT_CACHE.get(key)
+        if hit and time.time() - hit[0] < 1200:
+            return hit[1]
+    w, s_, e, n = bbox
+    where = (f"{f['lat']} between {s_:.6f} and {n:.6f} and {f['lon']} between {w:.6f} and {e:.6f} "
+             f"and {f['time']} > '{since_iso}'")
+    select = ",".join(v for k, v in f.items())
+    params = {"$select": select, "$where": where, "$order": f"{f['time']} DESC", "$limit": "1500"}
+    url = f"https://{src['domain']}/resource/{src['dataset']}.json?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=20, context=SSL_CONTEXT) as r:
+        rows = json.loads(r.read().decode("utf-8"))
+    if not isinstance(rows, list):
+        raise RuntimeError(str(rows)[:120])
+    with _INCIDENT_LOCK:
+        _INCIDENT_CACHE[key] = (time.time(), rows)
+    return rows
+
+
+def incidents_for(rec, days=365):
+    """Police and fire calls near a parcel over the past `days`, with counts per window."""
+    geom = rec.get("geometry")
+    center = geometry_center(geom)
+    if not center:
+        return {"coverage": False, "sources": [], "calls": [], "windows": {}, "note": "The parcel has no location."}
+    lat, lng = center
+    covering = [s for s in incident_sources() if s.get("bbox") and s["bbox"][0] <= lng <= s["bbox"][2] and s["bbox"][1] <= lat <= s["bbox"][3]]
+    out = {"coverage": bool(covering), "sources": [], "calls": [], "windows": {}, "radius": BLOCK_RADIUS_M,
+           "fetched": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "errors": []}
+    if not covering:
+        out["note"] = "No public police or fire call feed covers this address yet."
+        return out
+    days = max(1, min(int(days or 365), 365))
+    since = time.strftime("%Y-%m-%dT00:00:00", time.gmtime(time.time() - days * 86400))
+    # Search box: the parcel's bounds padded by the block radius plus a little slack.
+    pts = [p for ring in _geom_rings(geom) for p in ring] or [[lng, lat]]
+    pad_lat = (BLOCK_RADIUS_M + 15) / 110_540.0
+    pad_lng = (BLOCK_RADIUS_M + 15) / (111_320.0 * math.cos(math.radians(lat)) or 1)
+    bbox = (min(p[0] for p in pts) - pad_lng, min(p[1] for p in pts) - pad_lat, max(p[0] for p in pts) + pad_lng, max(p[1] for p in pts) + pad_lat)
+    calls = []
+    for src in covering:
+        f = src["fields"]
+        entry = {"id": src["id"], "name": src["name"], "agency": src["agency"], "attribution": src.get("attribution"),
+                 "homepage": src.get("homepage"), "area": src.get("area")}
+        try:
+            rows = _socrata_rows(src, bbox, since)
+        except Exception as exc:
+            entry["error"] = str(exc)[:120]
+            out["errors"].append(f"{src['name']}: {str(exc)[:80]}")
+            out["sources"].append(entry)
+            continue
+        latest = None
+        for row in rows:
+            try:
+                plat, plng = float(row.get(f["lat"])), float(row.get(f["lon"]))
+            except (TypeError, ValueError):
+                continue
+            dist = parcel_distance_m(plat, plng, geom)
+            if dist is None or dist > BLOCK_RADIUS_M:
+                continue
+            t = str(row.get(f["time"]) or "")
+            latest = max(latest or "", t)
+            typ = str(row.get(f["type"]) or "").strip()
+            calls.append({
+                "time": t[:19], "agency": src["agency"], "source": src["id"],
+                "type": typ.lstrip("=").strip(), "category": call_category(typ + " " + str(row.get(f.get("group"), "") or "")),
+                "address": str(row.get(f["address"]) or "").strip() or None,
+                "disposition": (str(row.get(f["disposition"]) or "").strip() or None) if f.get("disposition") else None,
+                "extra": (str(row.get(f["extra"]) or "").strip() or None) if f.get("extra") else None,
+                "onParcel": dist == 0.0, "distance": round(dist),
+            })
+        entry["latest"] = latest
+        entry["rows"] = len(rows)
+        out["sources"].append(entry)
+    calls.sort(key=lambda c: c["time"], reverse=True)
+    now = time.time()
+    for name, n in CALL_WINDOWS:
+        if n > days:
+            continue
+        cutoff = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(now - n * 86400))
+        sel = [c for c in calls if c["time"] >= cutoff]
+        out["windows"][name] = {
+            "total": len(sel),
+            "police": sum(1 for c in sel if c["agency"] == "police"),
+            "fire": sum(1 for c in sel if c["agency"] == "fire"),
+            "onParcel": sum(1 for c in sel if c["onParcel"]),
+        }
+    out["calls"] = calls[:400]
+    out["days"] = days
+    areas = sorted({s.get("area") for s in covering if s.get("area")})
+    out["note"] = ("Calls are published to the hundred block, so a call is matched to this parcel by its coordinates: "
+                   "“on this parcel” when the point falls inside the boundary, otherwise within %d m (“on this block”). "
+                   "Feeds cover %s." % (int(BLOCK_RADIUS_M), ", ".join(areas) or "the listed agencies"))
+    return out
+
+
 def score_for(rec, progress=None, news_query=None):
     sid = (rec.get("source") or {}).get("id")
     if not sid:
@@ -2009,7 +2210,7 @@ def score_for(rec, progress=None, news_query=None):
     center = geometry_center(rec.get("geometry"))
     want_details = ident not in (None, "")
     want_neighbors = bool(center and src.get("type", "arcgis") == "arcgis" and src.get("url"))
-    progress.start("Gathering evidence", total=1 + want_details + want_neighbors + 1 + 1 + (1 if ANTHROPIC_KEY else 0) + 1)
+    progress.start("Gathering evidence", total=1 + want_details + want_neighbors + 1 + 1 + 1 + (1 if ANTHROPIC_KEY else 0) + 1)
     progress.step("Read the parcel record")
 
     def details():
@@ -2038,8 +2239,14 @@ def score_for(rec, progress=None, news_query=None):
         out = osm_distress_features(rec.get("geometry"))
         return out
 
-    pool = ThreadPoolExecutor(max_workers=4)
-    d, n, o = pool.submit(details), pool.submit(neighbors), pool.submit(osm)
+    def calls():
+        try:
+            return incidents_for(rec, 365)
+        except Exception as exc:
+            return {"coverage": False, "error": str(exc)[:120], "calls": [], "windows": {}, "sources": []}
+
+    pool = ThreadPoolExecutor(max_workers=5)
+    d, n, o, k = pool.submit(details), pool.submit(neighbors), pool.submit(osm), pool.submit(calls)
     details_data, neighbor_data = d.result(), n.result()
     extra = supplement_sections(rec.get("attributes"))
     if extra:
@@ -2077,9 +2284,21 @@ def score_for(rec, progress=None, news_query=None):
     except Exception as exc:
         news = {"error": str(exc), "articles": [], "signal": news_signal([])}
         progress.step("News search failed")
+    try:
+        calls_data = k.result(timeout=12)
+        if calls_data.get("coverage"):
+            y = (calls_data.get("windows") or {}).get("year") or {}
+            progress.step(f"Read {y.get('total', 0)} police and fire calls from the past year")
+        else:
+            progress.step("No police or fire call feed here")
+    except FuturesTimeout:
+        calls_data = None
+        progress.step("Call feeds are slow; skipped them")
     progress.start("Weighing the factors")
-    result = score_parcel(src, rec, details_data, neighbor_data, osm_data, vision, news)
+    result = score_parcel(src, rec, details_data, neighbor_data, osm_data, vision, news, calls_data)
     result["news"] = {k: news.get(k) for k in ("query", "chosen", "candidates", "place", "articles", "total", "signal", "errors", "note", "error")}
+    if calls_data is not None:
+        result["calls"] = {k: calls_data.get(k) for k in ("coverage", "windows", "sources", "note", "error")}
     progress.step("Scored")
     return result
 
@@ -2276,6 +2495,8 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/news":
                 rec, nq = body.get("parcel") or {}, (body.get("q") or "").strip() or None
                 return self.send_json(news_for(rec, nq))
+            if parsed.path == "/api/incidents":
+                return self.send_json(incidents_for(body.get("parcel") or {}, body.get("days") or 365))
             return self.send_json({"error": "Not found"}, 404)
         except ValueError as exc:
             return self.send_json({"error": str(exc)}, 400)
@@ -2295,7 +2516,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({
                 "sources": [public_source(s) for s in sources()],
                 "capabilities": {"streetview": bool(GOOGLE_KEY), "regrid": bool(REGRID_KEY), "vision": bool(ANTHROPIC_KEY),
-                                 "rateLimit": RATE_LIMIT, "unlock": bool(BYPASS_PASSWORD), "unlocked": self.unlocked()},
+                                 "rateLimit": RATE_LIMIT, "unlock": bool(BYPASS_PASSWORD), "unlocked": self.unlocked(),
+                                 "incidents": [s["id"] for s in incident_sources()]},
             })
 
         if path == "/api/parcel":

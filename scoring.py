@@ -41,6 +41,7 @@ FACTORS = [
     ("osm", "Map data (OpenStreetMap)"),
     ("photos", "Photo assessment (AI)"),
     ("news", "News coverage"),
+    ("calls", "Police & fire calls"),
 ]
 
 SOURCE_STATES = {
@@ -243,10 +244,11 @@ def column(headers, rx):
 # the scorer
 # ----------------------------------------------------------------------------
 class Scorer:
-    def __init__(self, src, record, details=None, neighbors=None, osm=None, vision=None, news=None):
+    def __init__(self, src, record, details=None, neighbors=None, osm=None, vision=None, news=None, calls=None):
         self.src = src or {}
         self.rec = record or {}
         self.news = news  # None = not searched, else {"query", "articles", "signal", ...}
+        self.calls = calls  # None = not fetched, else incidents_for() output
         self.osm = osm  # None = not queried / failed, else list of {type,id,tags}
         self.vision = vision  # None = not run, else {"status": ..., "condition": ..., ...}
         self.summary = self.rec.get("summary") or {}
@@ -948,10 +950,71 @@ class Scorer:
         return self.add("news", pts, text[0].upper() + text[1:], cap=25, direct=direct)
 
     # -- run ------------------------------------------------------------------
+    def f_calls(self):
+        """Police and fire calls for service over the past year. Structure fires,
+        trespassing, vandalism, break-ins and 'vacant' calls at the address push the
+        score up; routine medical calls at a home say someone lives there."""
+        c = self.calls
+        if c is None:
+            return self.unknown("calls", "Police and fire call feeds not checked")
+        if c.get("error"):
+            return self.unknown("calls", f"Call feeds unavailable ({str(c['error'])[:60]})")
+        if not c.get("coverage"):
+            return self.unknown("calls", c.get("note") or "No public police or fire call feed covers this address")
+        calls = c.get("calls") or []
+        on = [x for x in calls if x.get("onParcel")]
+        near = [x for x in calls if not x.get("onParcel")]
+        if not calls:
+            return self.add("calls", 0, "No police or fire calls at or next to this address in the past year", "neutral")
+
+        def count(sel, cats):
+            return sum(1 for x in sel if x.get("category") in cats)
+
+        def vac(sel):
+            return sum(1 for x in sel if re.search(r"vacant|squat|abandon", (x.get("type") or "") + " " + (x.get("disposition") or ""), re.I))
+
+        pts, notes = 0.0, []
+        fires_on, fires_near = count(on, ("fire",)), count(near, ("fire",))
+        prop_on, prop_near = count(on, ("property",)), count(near, ("property",))
+        dis_on, dis_near = count(on, ("disorder",)), count(near, ("disorder",))
+        med_on = count(on, ("medical",))
+        vac_all = vac(calls)
+        if fires_on:
+            pts += min(14, 6 * fires_on)
+            ex = next((x for x in on if x.get("category") == "fire"), None)
+            notes.append(f"{fires_on} fire-type call{'s' if fires_on != 1 else ''} on the parcel" + (f" (e.g. {ex['type']}, {ex['time'][:10]})" if ex else ""))
+        elif fires_near >= 2:
+            pts += min(6, 2 * fires_near)
+            notes.append(f"{fires_near} fire-type calls on this block")
+        if prop_on:
+            pts += min(10, 2.5 * prop_on)
+            kinds = sorted({x["type"] for x in on if x.get("category") == "property"})[:3]
+            notes.append(f"{prop_on} trespassing/vandalism/break-in call{'s' if prop_on != 1 else ''} on the parcel ({', '.join(kinds)})")
+        elif prop_near >= 3:
+            pts += min(5, prop_near)
+            notes.append(f"{prop_near} trespassing/vandalism/break-in calls on this block")
+        if vac_all:
+            pts += min(8, 4 * vac_all)
+            notes.append(f"{vac_all} call{'s mention' if vac_all != 1 else ' mentions'} a vacant or squatted building")
+        if dis_on >= 3:
+            pts += min(6, dis_on)
+            notes.append(f"{dis_on} disorder calls on the parcel")
+        elif dis_near >= 8:
+            pts += 3
+            notes.append(f"{dis_near} disorder calls on this block")
+        if self.residential and med_on >= 2 and not (fires_on or prop_on):
+            pts -= 3
+            notes.append(f"{med_on} medical calls on the parcel: someone lives here")
+        total_on, total_all = len(on), len(calls)
+        head = f"{total_all} call{'s' if total_all != 1 else ''} within {int(c.get('radius') or 45)} m in the past year, {total_on} on the parcel"
+        if not notes:
+            return self.add("calls", 0, head + "; nothing pointing at neglect", "neutral")
+        return self.add("calls", pts, head + ": " + "; ".join(notes), cap=15)
+
     def run(self):
         for fn in (self.f_taxes, self.f_foreclosure, self.f_owner, self.f_occupancy, self.f_condition,
                    self.f_building, self.f_sales, self.f_permits, self.f_landuse, self.f_neighbors, self.f_osm,
-                   self.f_photos, self.f_news):
+                   self.f_photos, self.f_news, self.f_calls):
             try:
                 fn()
             except Exception as exc:  # one bad table must not sink the whole score
@@ -1025,5 +1088,5 @@ class Scorer:
         }
 
 
-def score_parcel(src, record, details=None, neighbors=None, osm=None, vision=None, news=None):
-    return Scorer(src, record, details, neighbors, osm, vision, news).run()
+def score_parcel(src, record, details=None, neighbors=None, osm=None, vision=None, news=None, calls=None):
+    return Scorer(src, record, details, neighbors, osm, vision, news, calls).run()

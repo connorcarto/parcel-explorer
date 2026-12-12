@@ -88,6 +88,11 @@ final class AppModel {
     var newsBusy = false
     var newsQuery = ""
     var logo: LogoResult?
+    var calls: CallsResult?
+    var callsError: String?
+    var callsSpan: CallsSpan = CallsSpan(rawValue: UserDefaults.standard.string(forKey: "calls.span") ?? "") ?? .month {
+        didSet { UserDefaults.standard.set(callsSpan.rawValue, forKey: "calls.span") }
+    }
 
     // Search
     var searchText = ""
@@ -143,6 +148,7 @@ final class AppModel {
         details = nil; detailsProgress = nil; detailsError = nil
         score = nil; scoreProgress = nil; scoreError = nil
         news = nil; newsQuery = ""; logo = nil
+        calls = nil; callsError = nil
         lookupError = nil
         pendingPoint = nil
         if let c = rec.center {
@@ -156,11 +162,12 @@ final class AppModel {
     func clear() {
         work?.cancel()
         record = nil; parcel = nil; lookAroundScene = nil; pendingPoint = nil
-        details = nil; score = nil; news = nil; logo = nil; lookupError = nil
+        details = nil; score = nil; news = nil; logo = nil; calls = nil; lookupError = nil
     }
 
     private func enrich(_ rec: ParcelRecord) async {
         async let logoTask: Void = loadLogo(rec)
+        async let callsTask: Void = loadCalls(rec)
         if let id = rec.detailsId {
             detailsProgress = Progress(step: "Opening the auditor's site…", done: 0, total: 0)
             do {
@@ -174,6 +181,17 @@ final class AppModel {
         }
         await runScore(rec, newsQuery: nil)
         await logoTask
+        await callsTask
+    }
+
+    private func loadCalls(_ rec: ParcelRecord) async {
+        do {
+            let c = try await guarded { try await self.api.incidents(for: rec, days: 365) }
+            if record == rec { calls = c }
+        } catch is CancellationError {
+        } catch {
+            if record == rec { callsError = error.localizedDescription }
+        }
     }
 
     func runScore(_ rec: ParcelRecord, newsQuery: String?) async {

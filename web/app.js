@@ -732,6 +732,11 @@ function renderRecord(rec, tried) {
         ${progressHtml('News', 'Waiting for the score to pick a search…')}
       </section>
 
+      <section id="calls" class="calls">
+        <h2>Police &amp; fire calls</h2>
+        ${progressHtml('Police & fire calls', 'Checking the public dispatch feeds…')}
+      </section>
+
       <div id="details"></div>
       ${bulk}
 
@@ -800,6 +805,7 @@ async function loadDetails(rec) {
   const box = $('#details');
   const id = field ? rec.attributes[field] : null;
   if (!field || !box || id === null || id === undefined || id === '') {
+    loadCalls(rec);
     loadScore(rec);  // nothing to scrape; score from the record alone
     return;
   }
@@ -862,6 +868,62 @@ async function searchNews(rec, q) {
   } catch (err) {
     if (state.record !== rec) return;
     box.innerHTML = `<h2>News</h2><div class="notice">News search failed: ${esc(err.message)}</div>`;
+  }
+}
+
+// Police and fire calls for service near the parcel, from public dispatch feeds.
+const CALL_WINDOWS = [['day', 'Day', 1], ['week', 'Week', 7], ['month', 'Month', 30], ['year', 'Year', 365]];
+const CALL_CATEGORY_LABEL = { fire: 'fire', alarm: 'alarm', medical: 'medical', property: 'property crime', disorder: 'disorder', traffic: 'traffic', admin: 'admin', other: '' };
+async function loadCalls(rec) {
+  const box = $('#calls');
+  if (!box) return;
+  try {
+    const data = await api('/api/incidents', { parcel: rec, days: 365 });
+    if (state.record !== rec) return;
+    state.calls = data;
+    renderCalls(data, rec, localStorage.getItem('calls.window') || 'month');
+  } catch (err) {
+    if (state.record !== rec) return;
+    box.innerHTML = `<h2>Police &amp; fire calls</h2><div class="notice">Couldn't load the dispatch feeds: ${esc(err.message)}</div>`;
+  }
+}
+
+function renderCalls(data, rec, win) {
+  const box = $('#calls');
+  if (!box) return;
+  const days = (CALL_WINDOWS.find((w) => w[0] === win) || CALL_WINDOWS[2])[2];
+  const cutoff = new Date(Date.now() - days * 86400e3).toISOString().slice(0, 19);
+  const all = data.calls || [];
+  const sel = all.filter((c) => c.time >= cutoff);
+  const seg = `<div class="seg" role="tablist" aria-label="Time window">${CALL_WINDOWS.map(([k, label]) => {
+    const w = (data.windows || {})[k];
+    return `<button type="button" role="tab" class="${k === win ? 'on' : ''}" data-win="${k}" aria-selected="${k === win}">${label}${w ? `<span class="seg-n">${w.total}</span>` : ''}</button>`;
+  }).join('')}</div>`;
+  let body;
+  if (!data.coverage) {
+    body = `<div class="notice info">${esc(data.note || 'No public police or fire call feed covers this address yet.')}</div>`;
+  } else {
+    const police = sel.filter((c) => c.agency === 'police').length, fire = sel.length - police, on = sel.filter((c) => c.onParcel).length;
+    const summary = `<p class="calls-summary">${sel.length ? `<strong>${sel.length}</strong> call${sel.length !== 1 ? 's' : ''} within ${data.radius || 45} m in the last ${days === 1 ? 'day' : days === 7 ? 'week' : days === 30 ? 'month' : 'year'}: ${police} police, ${fire} fire/EMS${on ? `; <strong>${on}</strong> on this parcel` : '; none on the parcel itself'}.` : `No calls within ${data.radius || 45} m in the last ${days === 1 ? 'day' : days === 7 ? 'week' : days === 30 ? 'month' : 'year'}.`}</p>`;
+    const list = sel.length ? `<ul class="articles call-list">${sel.slice(0, 150).map((c) => `
+      <li class="${esc(c.category)} ${c.onParcel ? 'on-parcel' : ''}">
+        <div class="art-meta"><time>${esc(c.time.replace('T', ' ').slice(0, 16))}</time><span class="badge ${esc(c.agency)}">${c.agency === 'fire' ? 'Fire/EMS' : 'Police'}</span>${CALL_CATEGORY_LABEL[c.category] ? `<span class="tone">${CALL_CATEGORY_LABEL[c.category]}</span>` : ''}${c.onParcel ? '<span class="tone on">on this parcel</span>' : `<span class="dist">${c.distance} m</span>`}</div>
+        <div class="call-type">${esc(c.type || 'Call')}${c.disposition ? ` <span class="disp">· ${esc(c.disposition)}</span>` : ''}${c.extra ? ` <span class="disp">· ${esc(c.extra)}</span>` : ''}</div>
+        ${c.address ? `<div class="call-addr">${esc(c.address)}</div>` : ''}
+      </li>`).join('')}</ul>${sel.length > 150 ? `<div class="notice info">Showing the latest 150 of ${sel.length}.</div>` : ''}` : '';
+    body = summary + list;
+  }
+  const srcs = (data.sources || []).map((s) => `${s.homepage ? `<a target="_blank" rel="noopener" href="${esc(s.homepage)}">${esc(s.name)}</a>` : esc(s.name)}${s.latest ? ` (latest ${esc(s.latest.slice(0, 10))})` : ''}${s.error ? ` — unavailable` : ''}`).join(' · ');
+  box.innerHTML = `
+    <h2>Police &amp; fire calls</h2>
+    ${seg}
+    ${body}
+    ${data.coverage ? `<div class="attribution">${esc(data.note || '')}${srcs ? ` Sources: ${srcs}.` : ''} These feed the "Police &amp; fire calls" factor in the score.</div>` : ''}`;
+  for (const b of box.querySelectorAll('.seg button')) {
+    b.addEventListener('click', () => {
+      localStorage.setItem('calls.window', b.dataset.win);
+      if (state.record === rec) renderCalls(data, rec, b.dataset.win);
+    });
   }
 }
 

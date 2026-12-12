@@ -85,6 +85,11 @@ final class APIClient: Sendable {
         try await get(ImageryResponse.self, "api/imagery", query: ["lat": String(c.latitude), "lng": String(c.longitude)]).layers
     }
 
+    func incidents(for rec: ParcelRecord, days: Int = 365) async throws -> CallsResult {
+        struct Body: Encodable { var parcel: ParcelRecord; var days: Int }
+        return try await get(CallsResult.self, "api/incidents", body: Body(parcel: rec, days: days))
+    }
+
     func news(for rec: ParcelRecord, q: String?) async throws -> NewsResult {
         try await get(NewsResult.self, "api/news", body: NewsBody(parcel: rec, q: q))
     }

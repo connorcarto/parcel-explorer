@@ -16,6 +16,7 @@ struct RecordView: View {
             FactsGrid(facts: record.facts)
             if !record.links.isEmpty { LinksRow(links: record.links) }
             NewsSection(record: record)
+            CallsSection(record: record)
             if let d = model.details { DetailsSections(details: d) }
             ForEach(record.attributeTables, id: \.key) { t in
                 SectionBox(title: t.title) { TableView(headers: t.headers, rows: t.rows) }
@@ -446,5 +447,97 @@ struct SectionBox<Content: View>: View {
         .tint(.secondary)
         .padding(14)
         .background(.fill.tertiary, in: .rect(cornerRadius: 20))
+    }
+}
+
+
+// MARK: - Police & fire calls
+
+struct CallsSection: View {
+    @Environment(AppModel.self) private var model
+    var record: ParcelRecord
+
+    private static let iso: DateFormatter = {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = .gmt
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss"; return f
+    }()
+
+    var body: some View {
+        @Bindable var model = model
+        SectionBox(title: "Police & fire calls") {
+            VStack(alignment: .leading, spacing: 10) {
+                if let c = model.calls {
+                    Picker("Window", selection: $model.callsSpan) {
+                        ForEach(CallsSpan.allCases) { s in
+                            Text(c.windows[s.rawValue].map { "\(s.title) \($0.total)" } ?? s.title).tag(s)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    if !c.coverage {
+                        Text(c.note ?? "No public police or fire call feed covers this address yet.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        let cutoff = Self.iso.string(from: Date().addingTimeInterval(-Double(model.callsSpan.days) * 86400))
+                        let sel = c.calls.filter { $0.time >= cutoff }
+                        let police = sel.filter { $0.agency == "police" }.count
+                        let on = sel.filter(\.onParcel).count
+                        if sel.isEmpty {
+                            Text("No calls within \(Int(c.radius ?? 45)) m in the last \(model.callsSpan.title.lowercased()).")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        } else {
+                            Text("\(sel.count) call\(sel.count == 1 ? "" : "s") within \(Int(c.radius ?? 45)) m: \(police) police, \(sel.count - police) fire/EMS" + (on > 0 ? "; \(on) on this parcel" : "; none on the parcel itself"))
+                                .font(.footnote).foregroundStyle(.secondary)
+                            ForEach(sel.prefix(60)) { call in CallRow(call: call) }
+                            if sel.count > 60 { Text("Showing the latest 60 of \(sel.count).").font(.caption2).foregroundStyle(.tertiary) }
+                        }
+                        if let note = c.note {
+                            Text(note).font(.caption2).foregroundStyle(.tertiary).padding(.top, 4)
+                        }
+                        let srcs = c.sources.map { $0.name + ($0.latest.map { " (latest \($0.prefix(10)))" } ?? "") }
+                        if !srcs.isEmpty { Text("Sources: " + srcs.joined(separator: " · ")).font(.caption2).foregroundStyle(.tertiary) }
+                    }
+                } else if let e = model.callsError {
+                    Text("Couldn't load the dispatch feeds: \(e)").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    HStack(spacing: 8) { ProgressView().controlSize(.small); Text("Checking the public dispatch feeds…").font(.caption).foregroundStyle(.secondary) }
+                }
+            }
+        }
+    }
+}
+
+struct CallRow: View {
+    var call: ServiceCall
+    private var categoryLabel: String? {
+        switch call.category {
+        case "fire": "fire"; case "alarm": "alarm"; case "medical": "medical"; case "property": "property crime"
+        case "disorder": "disorder"; case "traffic": "traffic"; case "admin": "admin"; default: nil
+        }
+    }
+    private var typeColor: Color {
+        switch call.category { case "fire": .red; case "property": .orange; default: .primary }
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Text(call.time.replacingOccurrences(of: "T", with: " ").prefix(16)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                Text(call.agency == "fire" ? "FIRE/EMS" : "POLICE").font(.caption2.weight(.bold))
+                    .padding(.horizontal, 6).padding(.vertical, 1)
+                    .background((call.agency == "fire" ? Color.red : Color.blue).opacity(0.16), in: .capsule)
+                    .foregroundStyle(call.agency == "fire" ? Color.red : Color.blue)
+                if let l = categoryLabel { Text(l).font(.caption2).foregroundStyle(.secondary) }
+                if call.onParcel {
+                    Text("on this parcel").font(.caption2.weight(.semibold)).padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(Color.orange.opacity(0.2), in: .capsule).foregroundStyle(.orange)
+                } else {
+                    Text("\(call.distance) m").font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+            Text(call.type).font(.footnote.weight(.semibold)).foregroundStyle(typeColor)
+            + Text(call.disposition.map { " · \($0)" } ?? "").font(.footnote).foregroundStyle(.secondary)
+            + Text(call.extra.map { " · \($0)" } ?? "").font(.footnote).foregroundStyle(.secondary)
+            if let a = call.address { Text(a).font(.caption2).foregroundStyle(.tertiary) }
+            Divider().padding(.top, 4)
+        }
     }
 }

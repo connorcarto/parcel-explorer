@@ -1,0 +1,31 @@
+{
+  "_comment": "Public computer-aided-dispatch (CAD) feeds: police and fire calls for service. Each entry is a Socrata dataset; bbox is the agency's service area [west, south, east, north]. Addresses in these feeds are usually reported to the hundred block, so calls are matched to a parcel by coordinates and labelled 'on this parcel' or 'on this block'.",
+  "sources": [
+    {
+      "id": "cincinnati-police",
+      "name": "Cincinnati Police calls for service",
+      "agency": "police",
+      "kind": "socrata",
+      "domain": "data.cincinnati-oh.gov",
+      "dataset": "y8vb-stgi",
+      "fields": {"time": "calldatetime", "type": "problemtypedescription", "address": "addressx", "lat": "lat_x", "lon": "lon_x", "extra": "responsetype"},
+      "bbox": [-84.712, 39.052, -84.369, 39.221],
+      "area": "the City of Cincinnati",
+      "attribution": "City of Cincinnati Open Data (CincyInsights)",
+      "homepage": "https://data.cincinnati-oh.gov/d/y8vb-stgi"
+    },
+    {
+      "id": "cincinnati-fire",
+      "name": "Cincinnati Fire & EMS incidents",
+      "agency": "fire",
+      "kind": "socrata",
+      "domain": "data.cincinnati-oh.gov",
+      "dataset": "vnsz-a3wp",
+      "fields": {"time": "create_time_incident", "type": "incident_type_id", "address": "address_x", "lat": "latitude_x", "lon": "longitude_x", "disposition": "disposition_text", "group": "cfd_incident_type_group"},
+      "bbox": [-84.712, 39.052, -84.369, 39.221],
+      "area": "the City of Cincinnati",
+      "attribution": "City of Cincinnati Open Data (CincyInsights)",
+      "homepage": "https://data.cincinnati-oh.gov/d/vnsz-a3wp"
+    }
+  ]
+}

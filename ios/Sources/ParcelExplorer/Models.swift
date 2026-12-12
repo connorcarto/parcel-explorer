@@ -219,3 +219,32 @@ struct ImageryLayer: Codable, Hashable, Sendable, Identifiable {
     var canDraw: Bool { isXYZ || exportUrl != nil }
 }
 struct ImageryResponse: Codable, Sendable { var layers: [ImageryLayer] }
+
+/// Police and fire calls for service near a parcel (POST /api/incidents).
+struct CallsWindow: Codable, Hashable, Sendable { var total: Int; var police: Int; var fire: Int; var onParcel: Int }
+struct CallsSource: Codable, Hashable, Sendable, Identifiable {
+    var id: String; var name: String; var agency: String; var attribution: String?; var homepage: String?; var area: String?
+    var latest: String?; var error: String?
+}
+struct ServiceCall: Codable, Hashable, Sendable, Identifiable {
+    var time: String; var agency: String; var source: String; var type: String; var category: String
+    var address: String?; var disposition: String?; var extra: String?; var onParcel: Bool; var distance: Int
+    var id: String { time + source + type + (address ?? "") }
+}
+struct CallsResult: Codable, Hashable, Sendable {
+    var coverage: Bool
+    var sources: [CallsSource] = []
+    var calls: [ServiceCall] = []
+    var windows: [String: CallsWindow] = [:]
+    var radius: Double?
+    var note: String?
+    var errors: [String]?
+    var days: Int?
+}
+
+enum CallsSpan: String, CaseIterable, Identifiable {
+    case day, week, month, year
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+    var days: Int { switch self { case .day: 1; case .week: 7; case .month: 30; case .year: 365 } }
+}

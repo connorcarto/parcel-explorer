@@ -489,3 +489,17 @@ body.embed.webmap #map { visibility: visible; }
 body.embed.webmap .leaflet-control-container { display: block; }
 body.embed.webmap .topbar { right: calc(var(--panel-w) + var(--gap) * 2); }
 body.embed.webmap .panel { left: auto; width: var(--panel-w); top: var(--gap); }
+
+/* Rate-limit unlock prompt: a glass card over a dimmed page. */
+.unlock-backdrop { position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 20px;
+  background: rgba(10, 12, 18, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.unlock { width: min(420px, 100%); padding: 22px 22px 18px; border-radius: var(--r-lg, 22px); color: var(--ink); }
+.unlock h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+.unlock p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2, inherit); }
+.unlock-field { display: grid; gap: 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3, inherit); }
+.unlock-field input { font: inherit; font-size: 15px; letter-spacing: 0.1em; padding: 10px 12px; border-radius: var(--r-md, 12px);
+  border: 1px solid var(--glass-edge); background: rgba(255,255,255,0.55); color: var(--ink); }
+:root[data-theme="dark"] .unlock-field input { background: rgba(255,255,255,0.08); }
+.unlock-msg { min-height: 18px; margin-top: 8px; font-size: 12.5px; color: #b91c1c; }
+:root[data-theme="dark"] .unlock-msg { color: #fca5a5; }
+.unlock-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }

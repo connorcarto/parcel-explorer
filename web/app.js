@@ -24,22 +24,76 @@ const ROOT = (() => { const b = document.querySelector('base'); return b ? new U
 const url = (path) => (path.startsWith('/') ? ROOT + path.slice(1) : path);
 
 async function api(path, body) {
-  path = url(path);
-  const res = await fetch(path, body === undefined ? undefined
+  const full = url(path);
+  const res = await fetch(full, body === undefined ? undefined
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 429 && data.limited && await offerUnlock(data)) return api(path, body);
   if (!res.ok) throw Object.assign(new Error(data.error || res.statusText), { data });
   return data;
+}
+
+// ---------------------------------------------------------------------------
+// Rate limit: the server allows a budget of expensive calls per address. When a
+// call is refused it says whether an unlock password exists; if so, a glass
+// prompt asks for it, the server answers with an exemption cookie, and the call
+// that was refused is retried. One prompt at a time: concurrent refusals share it.
+// ---------------------------------------------------------------------------
+let unlockPending = null;
+function offerUnlock(data) {
+  if (!data.unlock) return Promise.resolve(false);
+  if (unlockPending) return unlockPending;
+  unlockPending = new Promise((resolve) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'unlock-backdrop';
+    wrap.innerHTML = `
+      <form class="unlock glass" autocomplete="off">
+        <h3>Request limit reached</h3>
+        <p>This address has used its ${data.limit || ''} expensive requests for the last 10 minutes.
+           Wait a few minutes, or enter the owner password to lift the limit on this browser.</p>
+        <label class="unlock-field"><span>Owner password</span>
+          <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+        <div class="unlock-msg" aria-live="polite"></div>
+        <div class="unlock-actions">
+          <button type="button" class="btn secondary" data-act="later">Not now</button>
+          <button type="submit" class="btn">Unlock</button>
+        </div>
+      </form>`;
+    const form = wrap.querySelector('form');
+    const msg = wrap.querySelector('.unlock-msg');
+    const finish = (ok) => { wrap.remove(); unlockPending = null; resolve(ok); };
+    wrap.querySelector('[data-act="later"]').onclick = () => finish(false);
+    wrap.addEventListener('click', (e) => { if (e.target === wrap) finish(false); });
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector('[type="submit"]');
+      btn.disabled = true; msg.textContent = 'Checking…';
+      try {
+        const res = await fetch(url('/api/unlock'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: form.password.value }) });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || res.statusText);
+        state.capabilities.unlocked = true;
+        finish(true);
+      } catch (err) {
+        msg.textContent = err.message; btn.disabled = false; form.password.select();
+      }
+    };
+    document.body.appendChild(wrap);
+    setTimeout(() => form.password.focus(), 50);
+  });
+  return unlockPending;
 }
 
 // Streamed variant: the server sends one JSON object per line, {"progress": …}
 // as it works and {"result": …} (or {"error": …}) at the end.
 async function apiStream(path, body, onProgress) {
-  path = url(path);
-  const res = await fetch(path, body === undefined ? undefined
+  const full = url(path);
+  const res = await fetch(full, body === undefined ? undefined
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!res.ok || !res.body) {
     const data = await res.json().catch(() => ({}));
+    if (res.status === 429 && data.limited && await offerUnlock(data)) return apiStream(path, body, onProgress);
     throw new Error(data.error || res.statusText);
   }
   const reader = res.body.getReader();

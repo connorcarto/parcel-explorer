@@ -8,6 +8,8 @@ photo providers. Standard library only; no installs needed.
     python3 server.py            # http://localhost:8000
 """
 import base64
+import hashlib
+import hmac
 import json
 import math
 import mimetypes
@@ -24,6 +26,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeout
 from html.parser import HTMLParser
+from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from scoring import score_parcel
@@ -59,6 +62,7 @@ if BASE_PATH == "/":
 SITE_PASSWORD = os.environ.get("SITE_PASSWORD", "")               # optional HTTP basic auth for a public deployment
 SITE_USER = os.environ.get("SITE_USER", "parcels")
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT", "30"))              # expensive calls per IP per 10 minutes (0 = off)
+BYPASS_PASSWORD = os.environ.get("BYPASS_PASSWORD", "")           # optional: lifts the rate limit for a browser that enters it
 
 
 # ----------------------------------------------------------------------------
@@ -790,6 +794,14 @@ _DETAILS_CACHE = {}
 _DETAILS_TTL = 600
 _RATE_HITS = {}
 _RATE_LOCK = threading.Lock()
+_UNLOCK_TRIES = {}                 # per-IP wrong-password attempts, so the unlock route can't be brute-forced
+UNLOCK_COOKIE = "pe_unlock"
+
+
+def unlock_token():
+    """The cookie value that marks a browser as exempt from the rate limit: an HMAC
+    keyed on the password, so changing the password signs every browser out."""
+    return hmac.new(BYPASS_PASSWORD.encode("utf-8"), b"parcel-explorer unlock", hashlib.sha256).hexdigest()
 
 
 def iasworld_photos(opener, api, ident, timeout):
@@ -2078,12 +2090,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stderr.write("%s  %s\n" % (time.strftime("%H:%M:%S"), fmt % args))
 
-    def send_json(self, obj, status=200):
+    def send_json(self, obj, status=200, headers=()):
         body = json.dumps(obj).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in headers:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -2150,16 +2164,51 @@ class Handler(BaseHTTPRequestHandler):
         fwd = self.headers.get("X-Forwarded-For", "")
         return (fwd.split(",")[0].strip() if fwd else "") or self.client_address[0]
 
+    def unlocked(self):
+        """True when the browser carries the unlock cookie for the current password."""
+        if not BYPASS_PASSWORD:
+            return False
+        jar = SimpleCookie()
+        try:
+            jar.load(self.headers.get("Cookie", ""))
+        except Exception:
+            return False
+        morsel = jar.get(UNLOCK_COOKIE)
+        return bool(morsel) and hmac.compare_digest(morsel.value, unlock_token())
+
+    def handle_unlock(self, body):
+        """POST /api/unlock {password}: set the exemption cookie when the password matches.
+        Ten wrong tries per address per 10 minutes, then a cool-down."""
+        if not BYPASS_PASSWORD:
+            return self.send_json({"error": "This server has no unlock password."}, 404)
+        now, ip = time.time(), self.client_ip()
+        with _RATE_LOCK:
+            tries = [t for t in _UNLOCK_TRIES.get(ip, []) if now - t < 600]
+            _UNLOCK_TRIES[ip] = tries
+            if len(tries) >= 10:
+                return self.send_json({"error": "Too many wrong passwords; try again in a few minutes."}, 429)
+        pw = str((body or {}).get("password") or "")
+        if not hmac.compare_digest(pw.encode("utf-8"), BYPASS_PASSWORD.encode("utf-8")):
+            time.sleep(0.5)
+            with _RATE_LOCK:
+                _UNLOCK_TRIES.setdefault(ip, []).append(now)
+            return self.send_json({"error": "Wrong password."}, 401)
+        secure = self.headers.get("X-Forwarded-Proto", "").lower() == "https"
+        cookie = f"{UNLOCK_COOKIE}={unlock_token()}; Path={BASE_PATH or '/'}; Max-Age={365 * 86400}; HttpOnly; SameSite=Lax" + ("; Secure" if secure else "")
+        return self.send_json({"ok": True, "unlocked": True}, headers=[("Set-Cookie", cookie)])
+
     def within_rate_limit(self):
-        """A small per-IP budget for the calls that hit outside services or cost money."""
-        if not RATE_LIMIT:
+        """A small per-IP budget for the calls that hit outside services or cost money.
+        A browser that has entered the unlock password is exempt."""
+        if not RATE_LIMIT or self.unlocked():
             return True
         now, ip = time.time(), self.client_ip()
         with _RATE_LOCK:
             hits = [t for t in _RATE_HITS.get(ip, []) if now - t < 600]
             if len(hits) >= RATE_LIMIT:
                 _RATE_HITS[ip] = hits
-                self.send_json({"error": "Too many requests from this address; try again in a few minutes."}, 429)
+                self.send_json({"error": f"Too many requests from this address ({RATE_LIMIT} per 10 minutes); try again in a few minutes.",
+                                "limited": True, "limit": RATE_LIMIT, "unlock": bool(BYPASS_PASSWORD)}, 429)
                 return False
             hits.append(now)
             _RATE_HITS[ip] = hits
@@ -2214,6 +2263,8 @@ class Handler(BaseHTTPRequestHandler):
             path = self.strip_base(parsed.path)
             if path is None or not self.authorized():
                 return
+            if path == "/api/unlock":
+                return self.handle_unlock(body)
             if not self.within_rate_limit():
                 return
             parsed = parsed._replace(path=path)
@@ -2243,7 +2294,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/sources":
             return self.send_json({
                 "sources": [public_source(s) for s in sources()],
-                "capabilities": {"streetview": bool(GOOGLE_KEY), "regrid": bool(REGRID_KEY), "vision": bool(ANTHROPIC_KEY)},
+                "capabilities": {"streetview": bool(GOOGLE_KEY), "regrid": bool(REGRID_KEY), "vision": bool(ANTHROPIC_KEY),
+                                 "rateLimit": RATE_LIMIT, "unlock": bool(BYPASS_PASSWORD), "unlocked": self.unlocked()},
             })
 
         if path == "/api/parcel":
@@ -2356,6 +2408,8 @@ def main():
     print(f"Parcel Explorer  ->  http://{'localhost' if HOST in ('127.0.0.1', 'localhost') else HOST}:{PORT}{BASE_PATH}/")
     if SITE_PASSWORD:
         print(f"  Sign-in required (user '{SITE_USER}')")
+    if RATE_LIMIT:
+        print(f"  Rate limit: {RATE_LIMIT} expensive calls per address per 10 minutes" + (", unlock password set" if BYPASS_PASSWORD else ""))
     print(f"  {len(sources())} parcel source(s) loaded from sources.json")
     print(f"  Street View photos: {'on' if GOOGLE_KEY else 'off (set GOOGLE_MAPS_API_KEY in .env)'}")
     print(f"  Nationwide fallback (Regrid): {'on' if REGRID_KEY else 'off (set REGRID_API_KEY in .env)'}")

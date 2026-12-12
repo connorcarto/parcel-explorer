@@ -368,7 +368,9 @@ API: `GET /api/parcel?lat=&lng=`, `GET /api/parcel/by-id?source=&apn=`,
 connorcarto.com/parcels (or parcels.connorcarto.com), with a Dockerfile, a
 Fly.io config, a Caddy config and a systemd unit. The server takes `HOST`,
 `BASE_PATH` (for example `/parcels`), `SITE_PASSWORD` (HTTP basic auth) and
-`RATE_LIMIT` for a public deployment; the page builds every URL from a `<base>`
+`RATE_LIMIT` for a public deployment, plus `BYPASS_PASSWORD`, which a visitor can
+enter on the "Request limit reached" prompt to exempt their browser from the
+limit (a year-long cookie signed with the password); the page builds every URL from a `<base>`
 tag the server injects, so a path mount needs no front-end changes.
 
 ## Caveats

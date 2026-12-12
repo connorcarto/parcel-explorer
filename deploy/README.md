@@ -99,7 +99,8 @@ Environment variables the server understands:
 | `HOST` | bind address; use `0.0.0.0` in a container or on a server |
 | `BASE_PATH` | mount path such as `/parcels` (empty = root) |
 | `SITE_PASSWORD`, `SITE_USER` | when set, the whole app asks for a sign-in (HTTP basic auth) |
-| `RATE_LIMIT` | expensive calls allowed per IP per 10 minutes (30; 0 disables) |
+| `RATE_LIMIT` | expensive calls allowed per IP per 10 minutes (30; 0 disables; 60 on the live service) |
+| `BYPASS_PASSWORD` | when set, the "Request limit reached" prompt accepts it and the browser gets a year-long exemption cookie; change it to sign every browser out |
 | `GOOGLE_MAPS_API_KEY`, `REGRID_API_KEY`, `ANTHROPIC_API_KEY` | optional features |
 
 `deploy/Dockerfile` builds a small image (Python plus `data/`, which holds the

@@ -1,0 +1,7 @@
+data/warren/DownloadData.zip
+data/**/*.cache.pickle
+cache/
+mac/build/
+__pycache__/
+.env
+.claude/

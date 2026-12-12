@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Parcel Explorer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Lens bend for the glass surfaces: a displacement map (drawn by app.js at
+       startup) bends the backdrop inward near the rim, like thick glass. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="lg-refract" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feImage id="lg-refract-map" preserveAspectRatio="none" result="map"/>
+      <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <main class="layout">
+    <div id="map" role="application" aria-label="Map"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▰</span>
+      <span>Parcel Explorer</span>
+    </div>
+    <form id="search-form" class="search" autocomplete="off">
+      <input id="search-input" type="search" placeholder="Search an address, city, or place…" aria-label="Search address">
+      <button type="submit">Go</button>
+      <ul id="search-results" class="search-results" hidden></ul>
+    </form>
+    <form id="apn-form" class="apn" autocomplete="off" title="Look a parcel up by its parcel number in one data source">
+      <select id="apn-source" aria-label="Data source"></select>
+      <input id="apn-input" type="text" placeholder="Parcel number" aria-label="Parcel number">
+      <button type="submit">Find</button>
+    </form>
+  </header>
+
+    <aside id="panel" class="panel" aria-live="polite"></aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

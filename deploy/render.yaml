@@ -1,0 +1,18 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint, point it at the GitHub
+# repository holding this folder, and it creates the service from this file (free plan).
+services:
+  - type: web
+    name: parcel-explorer
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/sources
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: BASE_PATH
+        value: ""              # served at the root of parcels.connorcarto.com
+      - key: RATE_LIMIT
+        value: "30"
+      # Add SITE_PASSWORD here (or in the dashboard) to require a sign-in.

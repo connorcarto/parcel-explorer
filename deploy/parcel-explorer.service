@@ -1,0 +1,16 @@
+# systemd unit for a VPS: sudo cp deploy/parcel-explorer.service /etc/systemd/system/ && sudo systemctl enable --now parcel-explorer
+[Unit]
+Description=Parcel Explorer
+After=network-online.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/parcel-explorer
+Environment=PORT=8000
+Environment=BASE_PATH=/parcels
+EnvironmentFile=-/opt/parcel-explorer/.env
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

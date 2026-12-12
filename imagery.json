@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "cagis-1932",
+  "label": "1932 aerial",
+  "year": 1932,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1932/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1938",
+  "label": "1938 aerial",
+  "year": 1938,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1938/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1950",
+  "label": "1950 aerial",
+  "year": 1950,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1950/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1956",
+  "label": "1956 aerial",
+  "year": 1956,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1956/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1962",
+  "label": "1962 aerial",
+  "year": 1962,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1962/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1968",
+  "label": "1968 aerial",
+  "year": 1968,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1968/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1975",
+  "label": "1975 aerial",
+  "year": 1975,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1975/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1977",
+  "label": "1977 aerial",
+  "year": 1977,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1977/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1990",
+  "label": "1990 aerial",
+  "year": 1990,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Historic_Aerial/photo1990/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-1996",
+  "label": "1996 aerial",
+  "year": 1996,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_1996/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2001",
+  "label": "2001 aerial",
+  "year": 2001,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2001/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2006",
+  "label": "2006 aerial",
+  "year": 2006,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2006/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2010",
+  "label": "2010 aerial",
+  "year": 2010,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2010/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2011",
+  "label": "2011 aerial",
+  "year": 2011,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2011/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2015",
+  "label": "2015 aerial",
+  "year": 2015,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2015/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2017",
+  "label": "2017 aerial",
+  "year": 2017,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2017/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2019",
+  "label": "2019 aerial",
+  "year": 2019,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2019/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2020",
+  "label": "2020 aerial",
+  "year": 2020,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2020/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2021",
+  "label": "2021 aerial",
+  "year": 2021,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2021/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2022",
+  "label": "2022 aerial",
+  "year": 2022,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2022/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2023",
+  "label": "2023 aerial",
+  "year": 2023,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2023/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2024",
+  "label": "2024 aerial",
+  "year": 2024,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2024/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2025",
+  "label": "2025 aerial",
+  "year": 2025,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2025/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-2026",
+  "label": "2026 aerial",
+  "year": 2026,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Aerial_2026/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-osip-2007",
+  "label": "2007 aerial (OSIP)",
+  "year": 2007,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/OSIP_Aerial_2007/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "Ohio Statewide Imagery Program via CAGIS",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-nga-2009",
+  "label": "2009 aerial (NGA)",
+  "year": 2009,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/NGA_Aerial_2009/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "NGA via CAGIS",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "cagis-ir-2006",
+  "label": "2006 infrared",
+  "year": 2006,
+  "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/Basemaps/Cagis_Infrared_2006/MapServer",
+  "bbox": [
+   -84.82,
+   39.02,
+   -84.26,
+   39.31
+  ],
+  "attribution": "CAGIS / Hamilton County",
+  "group": "Hamilton County (CAGIS)"
+ },
+ {
+  "id": "link-1962",
+  "label": "1962 aerial",
+  "year": 1962,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_1962/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-1973",
+  "label": "1973 aerial",
+  "year": 1973,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_1973/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-1989",
+  "label": "1989 aerial",
+  "year": 1989,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_1989/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-1999",
+  "label": "1999 aerial",
+  "year": 1999,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_1999/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2004",
+  "label": "2004 aerial",
+  "year": 2004,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_2004/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2007",
+  "label": "2007 aerial",
+  "year": 2007,
+  "url": "https://maps.linkgis.org/server/rest/services/Archive_Aerials/ArchiveAerial_2007/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS (Kenton, Campbell, Pendleton)",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2012",
+  "label": "2012 aerial",
+  "year": 2012,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2012/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2018",
+  "label": "2018 aerial",
+  "year": 2018,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2018/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2020",
+  "label": "2020 aerial",
+  "year": 2020,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2020/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2023",
+  "label": "2023 aerial",
+  "year": 2023,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2023/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2025",
+  "label": "2025 aerial",
+  "year": 2025,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2025_HighScale_CC_KC_PC/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "link-2026",
+  "label": "2026 aerial",
+  "year": 2026,
+  "url": "https://maps.linkgis.org/server/rest/services/Basemaps/AerialBase_2026_HighScale_CC_KC/MapServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "LINK-GIS",
+  "group": "Northern Kentucky (LINK-GIS)"
+ },
+ {
+  "id": "boone-1938",
+  "label": "1938 aerial (eastern portion)",
+  "year": 1938,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1938_Aerials_Eastern_Portion/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1949",
+  "label": "1949 aerial",
+  "year": 1949,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1949_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1954",
+  "label": "1954 aerial",
+  "year": 1954,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1954_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1960",
+  "label": "1960 aerial",
+  "year": 1960,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1960_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1969",
+  "label": "1969 aerial (eastern portion)",
+  "year": 1969,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1969_Aerials_Eastern_Portion/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1974",
+  "label": "1974 aerial",
+  "year": 1974,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1974_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1981",
+  "label": "1981 aerial",
+  "year": 1981,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1981_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1985",
+  "label": "1985 aerial",
+  "year": 1985,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1985_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1990",
+  "label": "1990 aerial",
+  "year": 1990,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1990_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1992",
+  "label": "1992 aerial",
+  "year": 1992,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1992_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1994",
+  "label": "1994 aerial",
+  "year": 1994,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1994_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1997",
+  "label": "1997 aerial (developed area)",
+  "year": 1997,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1997_Aerials_Developed_Area/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-1999",
+  "label": "1999 aerial",
+  "year": 1999,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/1999_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2002",
+  "label": "2002 aerial (developed area)",
+  "year": 2002,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2002_Aerials_Developed_Area/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2004",
+  "label": "2004 aerial",
+  "year": 2004,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2004_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2006",
+  "label": "2006 aerial",
+  "year": 2006,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2006_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2007",
+  "label": "2007 aerial",
+  "year": 2007,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2007_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2009",
+  "label": "2009 aerial",
+  "year": 2009,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2009_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2010",
+  "label": "2010 aerial",
+  "year": 2010,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2010_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2012",
+  "label": "2012 aerial",
+  "year": 2012,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2012_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2013",
+  "label": "2013 aerial (florence area)",
+  "year": 2013,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2013_Aerials_Florence_Area/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2016",
+  "label": "2016 aerial",
+  "year": 2016,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2016_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "boone-2020",
+  "label": "2020 aerial",
+  "year": 2020,
+  "url": "https://secure.boonecountygis.com/server/rest/services/Basemap/2020_Aerials/MapServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.13
+  ],
+  "attribution": "Boone County Planning Commission GIS",
+  "group": "Boone County"
+ },
+ {
+  "id": "clermont-2003",
+  "label": "2003 aerial",
+  "year": 2003,
+  "url": "https://maps.clermontcountyohio.gov/server/rest/services/WMAS/2003Aerial/MapServer",
+  "bbox": [
+   -84.34,
+   38.85,
+   -83.99,
+   39.26
+  ],
+  "attribution": "Clermont County GIS",
+  "group": "Clermont County"
+ },
+ {
+  "id": "clermont-2006",
+  "label": "2006 aerial",
+  "year": 2006,
+  "url": "https://maps.clermontcountyohio.gov/server/rest/services/WMAS/2006Aerial/MapServer",
+  "bbox": [
+   -84.34,
+   38.85,
+   -83.99,
+   39.26
+  ],
+  "attribution": "Clermont County GIS",
+  "group": "Clermont County"
+ },
+ {
+  "id": "clermont-2009",
+  "label": "2009 aerial",
+  "year": 2009,
+  "url": "https://maps.clermontcountyohio.gov/server/rest/services/WMAS/2009Aerial/MapServer",
+  "bbox": [
+   -84.34,
+   38.85,
+   -83.99,
+   39.26
+  ],
+  "attribution": "Clermont County GIS",
+  "group": "Clermont County"
+ },
+ {
+  "id": "clermont-2017",
+  "label": "2017 aerial",
+  "year": 2017,
+  "url": "https://maps.clermontcountyohio.gov/server/rest/services/WMAS/AerialImage_2017/MapServer",
+  "bbox": [
+   -84.34,
+   38.85,
+   -83.99,
+   39.26
+  ],
+  "attribution": "Clermont County GIS",
+  "group": "Clermont County"
+ },
+ {
+  "id": "ky-boone-2007",
+  "label": "2007 aerial (6 in)",
+  "year": 2007,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_Boone_2007_6IN/ImageServer",
+  "bbox": [
+   -84.93,
+   38.78,
+   -84.58,
+   39.12
+  ],
+  "attribution": "KyFromAbove / Boone County",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-nky-2007",
+  "label": "2007 aerial (6 in)",
+  "year": 2007,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_NKAPC_2007_6IN/ImageServer",
+  "bbox": [
+   -84.68,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "KyFromAbove / NKAPC",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-nky-2012",
+  "label": "2012 aerial (6 in)",
+  "year": 2012,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_NKY_2012_6IN/ImageServer",
+  "bbox": [
+   -84.93,
+   38.55,
+   -84.2,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-2012",
+  "label": "2012 aerial (1 ft, phase 1)",
+  "year": 2012,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_2012_1FT_WGS84WM/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-2013",
+  "label": "2013 aerial (1 ft, phase 1)",
+  "year": 2013,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_2013_1FT_WGS84WM/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-2014",
+  "label": "2014 aerial (1 ft, phase 1)",
+  "year": 2014,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_2014_1FT_WGS84WM/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-phase2",
+  "label": "2016\u20132018 aerial (6 in, phase 2)",
+  "year": 2017,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase2_6IN_WGS84WM/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-phase3",
+  "label": "2019\u20132023 aerial (3 in, phase 3)",
+  "year": 2021,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase3_3IN_WGS84WM/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "ky-doq-bw",
+  "label": "1990s black & white DOQ",
+  "year": 1995,
+  "url": "https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_DOQ_BW_PHASE1_1M/ImageServer",
+  "bbox": [
+   -89.57,
+   36.5,
+   -81.96,
+   39.12
+  ],
+  "attribution": "KyFromAbove / USGS",
+  "group": "Kentucky statewide (KyFromAbove)"
+ },
+ {
+  "id": "osip-3",
+  "label": "2017\u20132024 aerial (OSIP III)",
+  "year": 2020,
+  "url": "https://maps.ohio.gov/image/rest/services/osip_3_cache/MapServer",
+  "bbox": [
+   -84.82,
+   38.4,
+   -80.52,
+   42.33
+  ],
+  "attribution": "Ohio Statewide Imagery Program (OSIP) / Ohio Geographically Referenced Information Program",
+  "group": "Ohio statewide (OSIP)"
+ },
+ {
+  "id": "osip-current",
+  "label": "Most current OSIP aerial",
+  "year": 2024,
+  "url": "https://maps.ohio.gov/image/rest/services/osip_most_current_cache/MapServer",
+  "bbox": [
+   -84.82,
+   38.4,
+   -80.52,
+   42.33
+  ],
+  "attribution": "Ohio Statewide Imagery Program (OSIP) / Ohio Geographically Referenced Information Program",
+  "group": "Ohio statewide (OSIP)"
+ },
+ {
+  "id": "osip-2006",
+  "label": "2006 aerial (OSIP I mosaic)",
+  "year": 2006,
+  "url": "https://gis.ohiodnr.gov/image/rest/services/OIT_Services/OSIP_MOS_2006/MapServer",
+  "bbox": [
+   -84.82,
+   38.4,
+   -80.52,
+   42.33
+  ],
+  "attribution": "Ohio Statewide Imagery Program (OSIP) via Ohio DNR",
+  "group": "Ohio statewide (OSIP)"
+ }
+]

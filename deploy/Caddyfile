@@ -1,0 +1,13 @@
+# A VPS that serves the root domain itself (Caddy issues HTTPS certificates automatically).
+# The app runs on the same box: BASE_PATH=/parcels python3 server.py   (port 8000)
+connorcarto.com, www.connorcarto.com {
+    # Everything under /parcels goes to Parcel Explorer.
+    handle /parcels* {
+        reverse_proxy localhost:8000
+    }
+    # The rest of the site: static files in /var/www/connorcarto.com
+    handle {
+        root * /var/www/connorcarto.com
+        file_server
+    }
+}

@@ -1,0 +1,1292 @@
+[
+  {
+    "id": "hamilton-oh",
+    "name": "Hamilton County Auditor (Cincinnati, OH) via CAGIS",
+    "type": "arcgis",
+    "url": "https://cagisonline.hamilton-co.org/arcgis/rest/services/HCE/Cadastral/MapServer/0",
+    "bbox": [
+      -84.82,
+      39.02,
+      -84.26,
+      39.31
+    ],
+    "priority": 10,
+    "attribution": "Cincinnati Area GIS (CAGIS); Hamilton County Auditor",
+    "homepage": "https://www.hamiltoncountyauditor.org",
+    "recordUrl": "https://wedge.hcauditor.org/view/re/{AUDPTYID}/2025/summary",
+    "recordLabel": "Hamilton County Auditor record",
+    "fields": {
+      "apn": [
+        "AUDPCLID",
+        "PARCELID"
+      ],
+      "address": {
+        "join": [
+          "ADDRNO",
+          "ADDRST",
+          "ADDRSF"
+        ],
+        "sep": " "
+      },
+      "owner": {
+        "join": [
+          "OWNNM1",
+          "OWNNM2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "OWNAD1",
+          "OWNAD1A",
+          "OWNAD2"
+        ],
+        "sep": ", "
+      },
+      "landUse": "EXLUCODE",
+      "propertyClass": "CLASS",
+      "acres": "ACREDEED",
+      "landValue": "MKTLND",
+      "improvementValue": "MKTIMP",
+      "totalValue": "MKT_TOTAL_VAL",
+      "annualTaxes": "ANNUAL_TAXES",
+      "saleDate": "SALDAT",
+      "salePrice": "SALAMT",
+      "taxDistrict": "TAXDST_DIS",
+      "school": "SCHOOL_CODE_DIS",
+      "neighborhood": "APPRAR_DIS",
+      "legal": {
+        "join": [
+          "LGLDS1",
+          "LGLDS2",
+          "LGLDS3",
+          "LGLDS4"
+        ],
+        "sep": " "
+      }
+    },
+    "signals": {
+      "delinquentTaxes": "DELQ_TAXES",
+      "delinquentDate": "DLNQDT",
+      "taxesPaid": "TAXES_PAID",
+      "foreclosure": "FORECL_FLAG",
+      "homestead": "HMSD_FLAG",
+      "ownerOccupied": "RED_25_FLAG",
+      "rentalRegistered": "RENT_REG_FLAG",
+      "deedType": "INSTTY",
+      "boardOfRevision": "BOR_FLAG"
+    },
+    "details": {
+      "idField": "AUDPTYID",
+      "url": "https://wedge.hcauditor.org/view/re/{id}/2025/{tab}",
+      "photos": [
+        {
+          "pattern": "/ASRIMG/[^\"'\\s<>]+\\.(?:jpe?g|png)",
+          "label": "Auditor photo"
+        },
+        {
+          "pattern": "/SKETCHIMG/[^\"'\\s<>]+\\.(?:png|jpe?g)",
+          "label": "Auditor sketch"
+        }
+      ],
+      "tabs": [
+        {
+          "label": "Property summary",
+          "path": "summary"
+        },
+        {
+          "label": "Images",
+          "path": "images",
+          "photosOnly": true
+        },
+        {
+          "label": "Transfer history",
+          "path": "transfers"
+        },
+        {
+          "label": "Owner names",
+          "path": "names"
+        },
+        {
+          "label": "Value history",
+          "path": "value_history"
+        },
+        {
+          "label": "Tax distributions",
+          "path": "tax_distributions"
+        },
+        {
+          "label": "Payment detail",
+          "path": "payment_details"
+        },
+        {
+          "label": "Levies",
+          "path": "levies"
+        },
+        {
+          "label": "Special assessments",
+          "path": "special_assessments"
+        }
+      ]
+    }
+  },
+  {
+    "id": "warren-oh",
+    "name": "Warren County Auditor (Lebanon / Mason, OH)",
+    "type": "arcgis",
+    "url": "https://maps.warrencountyohio.gov/server/rest/services/AuditorsMap/TaxParcels/MapServer/0",
+    "bbox": [
+      -84.37,
+      39.25,
+      -83.98,
+      39.59
+    ],
+    "priority": 10,
+    "attribution": "Warren County GIS; Warren County Auditor",
+    "homepage": "https://warrencountyauditor.com/",
+    "recordUrl": "https://auditor.warrencountyohio.gov/PropertySearch/Summary/Index?account_nbr={MACCT}",
+    "recordLabel": "Warren County Auditor record",
+    "note": "Values, taxes, building data and transfers come from the auditor's nightly Public Data Export (data/warren/DownloadData.zip), joined to the GIS layer by account number; re-download it from auditor.warrencountyohio.gov/PropertySearch (Public Data > Public Data Export) to refresh. The property-search site itself is behind a Cloudflare bot check.",
+    "links": [
+      {
+        "label": "Warren County Auditor GIS viewer",
+        "url": "https://maps.warrencountyohio.gov/wcgis/webmap/index.html?config=auditor"
+      }
+    ],
+    "fields": {
+      "apn": [
+        "SDWLL_NBR",
+        "ROUTING_NBR"
+      ],
+      "address": {
+        "join": [
+          "ADDRESS_LINE_1",
+          "ADDRESS_LINE_2"
+        ],
+        "sep": ", "
+      },
+      "owner": "OWNER_NAME",
+      "mailing": {
+        "join": [
+          "MAIL_NAME",
+          "MAIL_ADDRESS_1",
+          "MAIL_ADDRESS_2",
+          "MAIL_ADDRESS_3"
+        ],
+        "sep": ", "
+      },
+      "landUse": "USE_CODE_DSC",
+      "propertyClass": "PROP_CLASS_DSC",
+      "acres": "ACREAGE",
+      "school": "SCH_DST_DSC",
+      "neighborhood": "NEIGHBORHOOD_ID",
+      "legal": "LEGAL_DESCRIPTION",
+      "yearBuilt": [
+        "WCR_ConstructionYear",
+        "WCC_ConstructionYear"
+      ],
+      "sqft": "WCR_CalculatedAboveGradeArea",
+      "bedrooms": [
+        "WCR_Bedrooms",
+        "WC_Bedrooms"
+      ],
+      "landValue": "WC_LandMarketValue",
+      "improvementValue": "WC_BuildingMarketValue",
+      "totalValue": {
+        "sum": [
+          "WC_LandMarketValue",
+          "WC_BuildingMarketValue"
+        ]
+      },
+      "annualTaxes": "WC_TaxCharge",
+      "saleDate": "WCS_ConveyanceDate",
+      "salePrice": "WCS_ConveyanceConsideration"
+    },
+    "signals": {
+      "delinquentTaxes": "WC_DelinquentTaxBalance",
+      "taxesPaid": "WC_TaxChargePaid",
+      "homesteadValue": "WC_BuildingHomesteadValue",
+      "condition": [
+        "WCR_BuildingConditionCode",
+        "WCC_BuildingConditionCode"
+      ],
+      "grade": [
+        "WCR_GradeCode",
+        "WCC_GradeCode"
+      ],
+      "deedType": "WCS_CodeConveyanceInstrumentId",
+      "sheriffSale": "WCS_ConveyanceSheriffSale",
+      "forfeitedLand": "WCS_ConveyanceForfeitedLandSale"
+    },
+    "supplement": {
+      "file": "data/warren/DownloadData.zip",
+      "label": "Warren County Auditor public data export (nightly bulk file, joined locally by account number)",
+      "key": "MACCT",
+      "tables": [
+        {
+          "name": "SummaryData.csv",
+          "fileKey": "AccountNumber",
+          "prefix": "WC_",
+          "latestBy": "TaxYear",
+          "columns": [
+            "ParcelDetailId",
+            "ParcelNumber",
+            "TaxYear",
+            "LandMarketValue",
+            "BuildingMarketValue",
+            "CAUVValue",
+            "BuildingHomesteadValue",
+            "LandHomesteadValue",
+            "UseCodes",
+            "ClassCode",
+            "Bedrooms",
+            "TaxCharge",
+            "TaxChargePaid",
+            "TaxChargeBalance",
+            "DelinquentTaxCharge",
+            "DelinquentTaxPaid",
+            "DelinquentTaxBalance",
+            "SpecialAssessmentDelinquentBalance",
+            "TotalBalance",
+            "LastReviewerDate",
+            "LoanCode"
+          ]
+        },
+        {
+          "name": "ResidentialBuildingData.csv",
+          "fileKey": "ParcelDetailId",
+          "recordKey": "WC_ParcelDetailId",
+          "normalize": "text",
+          "prefix": "WCR_",
+          "latestBy": "Year",
+          "columns": [
+            "Year",
+            "BuildingConditionCode",
+            "GradeCode",
+            "BuildingOccupancyCode",
+            "ConstructionYear",
+            "EffectiveYear",
+            "RemodelYear1",
+            "RemodelYear2",
+            "ValueMarket",
+            "Bedrooms",
+            "BathsFull",
+            "BathsHalf",
+            "CalculatedAboveGradeArea",
+            "AirConditioned",
+            "HeatSourceCode",
+            "ExteriorCode"
+          ]
+        },
+        {
+          "name": "CommercialBuldingData.csv",
+          "fileKey": "ParcelDetailId",
+          "recordKey": "WC_ParcelDetailId",
+          "normalize": "text",
+          "prefix": "WCC_",
+          "latestBy": "Year",
+          "columns": [
+            "Year",
+            "BuildingConditionCode",
+            "GradeCode",
+            "BuildingOccupancyCode",
+            "BuildingDescription",
+            "ConstructionYear",
+            "EffectiveYear",
+            "RemodelYear1",
+            "ValueMarket",
+            "TotalFloors",
+            "UnitsApartment",
+            "PercentCompleted"
+          ]
+        },
+        {
+          "name": "ConveyanceParcelData.csv",
+          "fileKey": "ParcelNumber",
+          "recordKey": "WC_ParcelNumber",
+          "prefix": "WCS_",
+          "all": true,
+          "dedupeBy": [
+            "ConveyanceDate",
+            "ConveyanceConsideration",
+            "CodeConveyanceInstrumentId"
+          ],
+          "columns": [
+            "ConveyanceMasterId",
+            "ParcelOwnerOccupiedStatus"
+          ],
+          "join": {
+            "name": "ConveyanceMasterData.csv",
+            "on": "ConveyanceMasterId",
+            "columns": [
+              "ConveyanceDate",
+              "ConveyanceYear",
+              "ConveyanceConsideration",
+              "CodeConveyanceInstrumentId",
+              "ConveyanceSheriffSale",
+              "ConveyanceForfeitedLandSale",
+              "ConveyanceValidSale",
+              "ConveyanceExempt"
+            ]
+          },
+          "table": {
+            "title": "Transfer history",
+            "sortBy": "ConveyanceDate",
+            "desc": true,
+            "columns": [
+              [
+                "ConveyanceDate",
+                "Date",
+                "date"
+              ],
+              [
+                "ConveyanceConsideration",
+                "Price",
+                "money"
+              ],
+              [
+                "CodeConveyanceInstrumentId",
+                "Instrument"
+              ],
+              [
+                "ConveyanceValidSale",
+                "Arm's-length sale",
+                "flag"
+              ],
+              [
+                "ConveyanceSheriffSale",
+                "Sheriff's sale",
+                "flag"
+              ],
+              [
+                "ConveyanceForfeitedLandSale",
+                "Forfeited land",
+                "flag"
+              ],
+              [
+                "ConveyanceExempt",
+                "Exempt transfer",
+                "flag"
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "butler-oh",
+    "name": "Butler County (Hamilton / West Chester, OH) via County Engineer GIS",
+    "type": "arcgis",
+    "_note": "The Auditor's own map server (maps.butlercountyauditor.org) timed out on 2026-12-07; this engineer's layer has only owner, address and acreage.",
+    "url": "https://gismaps.bceo.org/server/rest/services/Public/ParcelQuery/MapServer/0",
+    "bbox": [
+      -84.82,
+      39.29,
+      -84.26,
+      39.59
+    ],
+    "priority": 10,
+    "attribution": "Butler County Engineer's Office GIS; Butler County Auditor",
+    "homepage": "https://auditor.bcohio.gov/",
+    "fields": {
+      "apn": "PIN",
+      "address": "LOCATION",
+      "owner": "OWNER",
+      "acres": "ACRES"
+    },
+    "links": [
+      {
+        "label": "Butler County Auditor property search",
+        "url": "https://auditor.bcohio.gov/"
+      }
+    ]
+  },
+  {
+    "id": "clermont-oh",
+    "name": "Clermont County Auditor (Batavia / Milford, OH)",
+    "type": "arcgis",
+    "url": "https://maps.clermontcountyohio.gov/server/rest/services/WMAS/Parcels/MapServer/0",
+    "bbox": [
+      -84.34,
+      38.85,
+      -83.99,
+      39.26
+    ],
+    "priority": 10,
+    "attribution": "Clermont County GIS; Clermont County Auditor",
+    "homepage": "https://www.clermontauditor.org",
+    "linkFields": [
+      "HYPERLINK"
+    ],
+    "fields": {
+      "apn": "PIN",
+      "address": {
+        "join": [
+          "ADRNO",
+          "ADRADD",
+          "ADRDIR",
+          "ADRSTR",
+          "ADRSUF"
+        ],
+        "sep": " "
+      },
+      "owner": {
+        "join": [
+          "OWN1",
+          "OWN2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "MAIL1",
+          "MADDR1",
+          "MADDR2",
+          "MADDR3"
+        ],
+        "sep": ", "
+      },
+      "landUse": "LAND_USE",
+      "propertyClass": "CLASS",
+      "acres": "ACRES",
+      "yearBuilt": "YRBLT",
+      "sqft": "SQ_FT",
+      "bedrooms": "RMBED",
+      "bathrooms": "FIXBATH",
+      "landValue": "APRLAND",
+      "improvementValue": "APRBLDG",
+      "totalValue": "APRTOT",
+      "saleDate": "SALESDATE",
+      "salePrice": "PRICE",
+      "taxDistrict": "DISTRICT",
+      "neighborhood": "NBHD",
+      "legal": {
+        "join": [
+          "LEGAL1",
+          "LEGAL2",
+          "LEGAL3"
+        ],
+        "sep": " / "
+      }
+    },
+    "signals": {
+      "condition": "CDU",
+      "grade": "GRADE",
+      "homesteadValue": "HMSDBLDG",
+      "deedType": "SALETYPE"
+    },
+    "details": {
+      "idField": "PIN",
+      "url": "https://www.clermontauditorrealestate.org/_web/Datalets/Datalet.aspx?UseSearch=no&pin={id}{tab}",
+      "tabs": [
+        {
+          "label": "Profile",
+          "path": ""
+        },
+        {
+          "label": "Sales history",
+          "path": "&mode=sales_clermont"
+        },
+        {
+          "label": "Value history",
+          "path": "&mode=value_history"
+        },
+        {
+          "label": "Tax distribution",
+          "path": "&mode=rate_distribution"
+        },
+        {
+          "label": "Payment history",
+          "path": "&mode=taxpay_clermont"
+        },
+        {
+          "label": "Residential building",
+          "path": "&mode=residential"
+        },
+        {
+          "label": "Commercial building",
+          "path": "&mode=commercial_clermont"
+        },
+        {
+          "label": "Other buildings",
+          "path": "&mode=oby_clermont"
+        },
+        {
+          "label": "Permits",
+          "path": "&mode=permits_clermont"
+        }
+      ],
+      "photoApi": {
+        "viewer": "https://www.clermontauditorrealestate.org/_web/idoc2/photoview.aspx?UseSearch=no&pin={id}&jur=000&taxyr=2026",
+        "jur": "000"
+      }
+    }
+  },
+  {
+    "id": "boone-ky",
+    "name": "Boone County PVA (Florence / Burlington, KY) via BCPC GIS",
+    "type": "arcgis",
+    "url": "https://secure.boonecountygis.com/server/rest/services/ParcelLayers/MapServer/0",
+    "bbox": [
+      -84.93,
+      38.78,
+      -84.58,
+      39.13
+    ],
+    "priority": 10,
+    "attribution": "Boone County Planning Commission GIS; Boone County Property Valuation Administrator",
+    "homepage": "https://www.boonecountygis.com",
+    "fields": {
+      "apn": "PIDN",
+      "address": {
+        "join": [
+          "SITEADD1",
+          "SITEADD2",
+          "SITEPOST",
+          "SITESTATE",
+          "SITEZIP"
+        ],
+        "sep": ", "
+      },
+      "owner": {
+        "join": [
+          "PRCLOWNR1",
+          "PRCLOWNR2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "MAILADD1",
+          "MAILADD2",
+          "MAILPOST",
+          "MAILSTATE",
+          "MAILZIP"
+        ],
+        "sep": ", "
+      },
+      "landUse": "ASSESSTYPE",
+      "zoning": "ZONINGTX",
+      "acres": "GISACRES",
+      "totalValue": "ASSESSVALU",
+      "saleDate": "SALEDATE1",
+      "salePrice": "SALEPRICE1",
+      "taxDistrict": "TXDISTNAME",
+      "school": "SCDISTNAME",
+      "county": "COUNTYNM",
+      "legal": "LEGALDESCR"
+    },
+    "links": [
+      {
+        "label": "Boone County PVA property search",
+        "url": "https://boonepva.ky.gov/property-search/"
+      }
+    ]
+  },
+  {
+    "id": "kenton-ky",
+    "name": "Kenton County PVA (Covington, KY) via LINK-GIS",
+    "type": "arcgis",
+    "url": "https://maps.linkgis.org/server/rest/services/CC_KC_PCTheme/MapServer/13",
+    "bbox": [
+      -84.68,
+      38.78,
+      -84.43,
+      39.1
+    ],
+    "priority": 10,
+    "attribution": "LINK-GIS (PDS of Kenton County); Kenton County Property Valuation Administrator",
+    "homepage": "https://linkgis.org",
+    "fields": {
+      "apn": "PIDN",
+      "address": {
+        "join": [
+          "ADDRESS",
+          "CITY_TEXT"
+        ],
+        "sep": ", "
+      },
+      "owner": {
+        "join": [
+          "OWNER_NAME",
+          "OWNER2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "MAIL_ADD1",
+          "MAIL_ADD2",
+          "MAIL_CITY",
+          "MAIL_STATE",
+          "MAIL_ZIP"
+        ],
+        "sep": ", "
+      },
+      "landUse": "LANDUSE_TE",
+      "propertyClass": "CLASS_TEXT",
+      "acres": [
+        "GIS_Acreage",
+        "ACREAGE"
+      ],
+      "school": "SCHOOL_TEX"
+    },
+    "links": [
+      {
+        "label": "Kenton County PVA",
+        "url": "https://kentonpva.org/"
+      }
+    ]
+  },
+  {
+    "id": "campbell-ky",
+    "name": "Campbell County PVA (Newport / Fort Thomas, KY) via LINK-GIS",
+    "type": "arcgis",
+    "url": "https://maps.linkgis.org/server/rest/services/CC_KC_PCTheme/MapServer/7",
+    "bbox": [
+      -84.5,
+      38.8,
+      -84.28,
+      39.12
+    ],
+    "priority": 10,
+    "attribution": "LINK-GIS; Campbell County Property Valuation Administrator",
+    "homepage": "https://linkgis.org",
+    "fields": {
+      "apn": "PIDN",
+      "address": {
+        "join": [
+          "LOC_ADD",
+          "PROPERTY_LOCATION_ZIP"
+        ],
+        "sep": ", "
+      },
+      "owner": {
+        "join": [
+          "OWNER_NAME_1",
+          "OWNER_NAME_2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "OWNER_ADDRESS_1",
+          "OWNER_ADDRESS_2",
+          "OWNER_CITY",
+          "OWNER_STATE",
+          "OWNER_ZIP_CODE"
+        ],
+        "sep": ", "
+      },
+      "landUse": "LAND_USE",
+      "propertyClass": "PROPERTY_CLASS",
+      "acres": "LOT_ACRE",
+      "landValue": "LAND_VALUE",
+      "improvementValue": "IMPROVEMENT_VALUE",
+      "totalValue": "TOTAL_ASSESSMENT",
+      "saleDate": "SALE_DATE",
+      "salePrice": "SALE_PRICE",
+      "school": "SCHOOL_DISTRICT",
+      "legal": "LEGAL_DESCRIPTION"
+    },
+    "signals": {
+      "deedType": "SALES_CODE_NAME"
+    },
+    "links": [
+      {
+        "label": "Campbell County PVA",
+        "url": "https://campbellcountypva.org/"
+      }
+    ]
+  },
+  {
+    "id": "pendleton-ky",
+    "name": "Pendleton County PVA (Falmouth, KY) via LINK-GIS",
+    "type": "arcgis",
+    "url": "https://maps.linkgis.org/server/rest/services/CC_KC_PCTheme/MapServer/18",
+    "bbox": [
+      -84.55,
+      38.55,
+      -84.2,
+      38.85
+    ],
+    "priority": 10,
+    "attribution": "LINK-GIS; Pendleton County Property Valuation Administrator",
+    "homepage": "https://linkgis.org",
+    "fields": {
+      "apn": "PARCEL_ID",
+      "address": "LOC_ADDRESS",
+      "owner": "Name",
+      "mailing": {
+        "join": [
+          "Address1",
+          "Address2",
+          "City",
+          "State",
+          "Zip"
+        ],
+        "sep": ", "
+      },
+      "propertyClass": "Class",
+      "acres": "ACRES",
+      "landValue": "Land",
+      "improvementValue": "Improvemen",
+      "taxDistrict": "District",
+      "school": "School_District",
+      "saleDate": "DeedDate",
+      "legal": "Descriptio"
+    },
+    "links": [
+      {
+        "label": "Pendleton County PVA",
+        "url": "https://pendletonpva.com/"
+      }
+    ]
+  },
+  {
+    "id": "franklin-oh",
+    "name": "Franklin County Auditor (Columbus, OH)",
+    "type": "arcgis",
+    "url": "https://gis.franklincountyohio.gov/hosting/rest/services/ParcelFeatures/Parcel_Features/MapServer/0",
+    "bbox": [
+      -83.27,
+      39.8,
+      -82.76,
+      40.17
+    ],
+    "priority": 10,
+    "attribution": "Franklin County Auditor, Ohio",
+    "homepage": "https://www.franklincountyauditor.com",
+    "recordUrl": "https://property.franklincountyauditor.com/_web/Datalets/Datalet.aspx?mode=profileall&UseSearch=no&pin={PARCELID}",
+    "recordLabel": "Franklin County Auditor record",
+    "fields": {
+      "apn": "PARCELID",
+      "address": {
+        "join": [
+          "SITEADDRESS",
+          "ZIPCD"
+        ],
+        "sep": ", "
+      },
+      "owner": {
+        "join": [
+          "OWNERNME1",
+          "OWNERNME2",
+          "OWNERNME3"
+        ],
+        "sep": "; "
+      },
+      "mailing": [
+        "PSTLADDRES",
+        {
+          "join": [
+            "MAILNME1",
+            "MAILNME2"
+          ],
+          "sep": ", "
+        }
+      ],
+      "landUse": "CLASSDSCRP",
+      "propertyClass": "PCLASS",
+      "acres": "ACRES",
+      "yearBuilt": "RESYRBLT",
+      "sqft": [
+        "RESFLRAREA",
+        "BLDGAREA"
+      ],
+      "bedrooms": "BEDRMS",
+      "bathrooms": "BATHS",
+      "landValue": "LNDVALUEBASE",
+      "improvementValue": "BLDVALUEBASE",
+      "totalValue": "TOTVALUEBASE",
+      "saleDate": "SALEDATE",
+      "salePrice": "SALEPRICE",
+      "taxDistrict": "CVTTXDSCRP",
+      "school": "SCHLDSCRP",
+      "legal": {
+        "join": [
+          "PRPRTYDSCRP",
+          "PRPRTYDSCRP2",
+          "PRPRTYDSCRP3"
+        ],
+        "sep": " / "
+      }
+    },
+    "signals": {
+      "condition": "COND",
+      "grade": "GRADE",
+      "homestead": "HOMSTD",
+      "ownerOccupied": "OWNEROCCUPIED",
+      "rentalRegistered": "RENTAL",
+      "deedType": "CNVYNAME"
+    },
+    "details": {
+      "idField": "PARCELID",
+      "url": "https://property.franklincountyauditor.com/_web/Datalets/Datalet.aspx?UseSearch=no&pin={id}&mode={tab}",
+      "_note": "Site was down for maintenance when configured (2026-12-07); tab names come from the site's own navigation.",
+      "tabs": [
+        {
+          "label": "Profile",
+          "path": "profileall"
+        },
+        {
+          "label": "Sales summary",
+          "path": "sales_summary"
+        },
+        {
+          "label": "Value history",
+          "path": "histvalue"
+        },
+        {
+          "label": "Residential building",
+          "path": "residential"
+        },
+        {
+          "label": "Commercial building",
+          "path": "commercial"
+        },
+        {
+          "label": "Other buildings",
+          "path": "oby"
+        },
+        {
+          "label": "Land",
+          "path": "land_summary"
+        },
+        {
+          "label": "Permits",
+          "path": "permits"
+        },
+        {
+          "label": "Tax payments",
+          "path": "taxpayments"
+        },
+        {
+          "label": "Board of Revision",
+          "path": "borstat"
+        },
+        {
+          "label": "Rental registration",
+          "path": "rental_app"
+        }
+      ],
+      "photoApi": {
+        "viewer": "https://property.franklincountyauditor.com/_web/idoc2/photoviewfixed.aspx?UseSearch=no&pin={id}&jur=025&taxyr=2026",
+        "jur": "025"
+      }
+    }
+  },
+  {
+    "id": "cuyahoga-oh-cleveland",
+    "name": "Cuyahoga County Fiscal Office (Cleveland, OH)",
+    "type": "arcgis",
+    "url": "https://gis.cuyahogacounty.gov/server/rest/services/Open_Data_Parcels/MapServer/0",
+    "bbox": [
+      -81.98,
+      41.27,
+      -81.37,
+      41.65
+    ],
+    "priority": 10,
+    "attribution": "Cuyahoga County Fiscal Office, Ohio",
+    "homepage": "https://myplace.cuyahogacounty.gov",
+    "fields": {
+      "apn": "parcelpin",
+      "address": "par_addr_all",
+      "owner": "deeded_owner",
+      "mailing": {
+        "join": [
+          "mail_name",
+          "mail_addr_street",
+          "mail_unit",
+          "mail_city",
+          "mail_state",
+          "mail_zip"
+        ],
+        "sep": ", "
+      },
+      "landUse": "tax_luc_description",
+      "propertyClass": "property_class",
+      "zoning": "zoning_code",
+      "acres": "total_acreage",
+      "sqft": [
+        "total_res_liv_area",
+        "total_com_use_area"
+      ],
+      "landValue": "certified_tax_land",
+      "improvementValue": "certified_tax_building",
+      "totalValue": "certified_tax_total",
+      "saleDate": "transfer_date",
+      "salePrice": "sales_amount",
+      "taxDistrict": "tax_district"
+    },
+    "links": [
+      {
+        "label": "MyPlace property search",
+        "url": "https://myplace.cuyahogacounty.gov/"
+      }
+    ]
+  },
+  {
+    "id": "cuyahoga-oh-suburbs",
+    "name": "Cuyahoga County Fiscal Office (suburbs, OH)",
+    "type": "arcgis",
+    "url": "https://gis.cuyahogacounty.gov/server/rest/services/Open_Data_Parcels/MapServer/1",
+    "bbox": [
+      -81.98,
+      41.27,
+      -81.37,
+      41.65
+    ],
+    "priority": 11,
+    "attribution": "Cuyahoga County Fiscal Office, Ohio",
+    "homepage": "https://myplace.cuyahogacounty.gov",
+    "fields": {
+      "apn": "parcelpin",
+      "address": "par_addr_all",
+      "owner": "deeded_owner",
+      "mailing": {
+        "join": [
+          "mail_name",
+          "mail_addr_street",
+          "mail_unit",
+          "mail_city",
+          "mail_state",
+          "mail_zip"
+        ],
+        "sep": ", "
+      },
+      "landUse": "tax_luc_description",
+      "propertyClass": "property_class",
+      "zoning": "zoning_code",
+      "acres": "total_acreage",
+      "sqft": [
+        "total_res_liv_area",
+        "total_com_use_area"
+      ],
+      "landValue": "certified_tax_land",
+      "improvementValue": "certified_tax_building",
+      "totalValue": "certified_tax_total",
+      "saleDate": "transfer_date",
+      "salePrice": "sales_amount",
+      "taxDistrict": "tax_district"
+    },
+    "links": [
+      {
+        "label": "MyPlace property search",
+        "url": "https://myplace.cuyahogacounty.gov/"
+      }
+    ]
+  },
+  {
+    "id": "la-county-ca",
+    "name": "Los Angeles County Assessor (CA)",
+    "type": "arcgis",
+    "url": "https://public.gis.lacounty.gov/public/rest/services/LACounty_Cache/LACounty_Parcel/MapServer/0",
+    "bbox": [
+      -118.95,
+      32.75,
+      -117.6,
+      34.85
+    ],
+    "priority": 10,
+    "attribution": "Los Angeles County Office of the Assessor",
+    "homepage": "https://assessor.lacounty.gov",
+    "recordUrl": "https://portal.assessor.lacounty.gov/parceldetail/{AIN}",
+    "recordLabel": "LA County Assessor portal",
+    "fields": {
+      "apn": [
+        "APN",
+        "AIN"
+      ],
+      "address": "SitusFullAddress",
+      "landUse": "UseDescription",
+      "propertyClass": "UseType",
+      "yearBuilt": "YearBuilt1",
+      "sqft": "SQFTmain1",
+      "units": "Units1",
+      "bedrooms": "Bedrooms1",
+      "bathrooms": "Bathrooms1",
+      "landValue": "Roll_LandValue",
+      "improvementValue": "Roll_ImpValue",
+      "taxDistrict": "TaxRateArea",
+      "legal": "LegalDescription"
+    }
+  },
+  {
+    "id": "indiana",
+    "name": "Indiana statewide parcels (IndianaMap)",
+    "type": "arcgis",
+    "url": "https://gisdata.in.gov/server/rest/services/Hosted/Parcel_Boundaries_of_Indiana_Current/FeatureServer/0",
+    "bbox": [
+      -88.1,
+      37.77,
+      -84.78,
+      41.77
+    ],
+    "priority": 50,
+    "attribution": "Indiana Geographic Information Office; county assessors and auditors",
+    "homepage": "https://www.indianamap.org",
+    "fields": {
+      "apn": "parcel_id",
+      "address": {
+        "join": [
+          "prop_add",
+          "prop_city",
+          "prop_state",
+          "prop_zip"
+        ],
+        "sep": ", "
+      },
+      "county": "tax_county",
+      "propertyClass": "dlgf_prop_class_code",
+      "taxDistrict": "cnty_tax_dist_cd",
+      "school": "tax_school"
+    }
+  },
+  {
+    "id": "washington",
+    "name": "Washington statewide parcels (WA Dept. of Revenue)",
+    "type": "arcgis",
+    "url": "https://services.arcgis.com/jsIt88o09Q0r1j8h/arcgis/rest/services/Current_Parcels/FeatureServer/0",
+    "bbox": [
+      -124.85,
+      45.54,
+      -116.91,
+      49.01
+    ],
+    "priority": 50,
+    "attribution": "Washington State Department of Revenue; county assessors",
+    "homepage": "https://geo.wa.gov",
+    "linkFields": [
+      "DATA_LINK"
+    ],
+    "fields": {
+      "apn": [
+        "ORIG_PARCEL_ID",
+        "PARCEL_ID_NR"
+      ],
+      "address": {
+        "join": [
+          "SITUS_ADDRESS",
+          "SUB_ADDRESS",
+          "SITUS_CITY_NM",
+          "SITUS_ZIP_NR"
+        ],
+        "sep": ", "
+      },
+      "landUse": "ORIG_LANDUSE_CD",
+      "landValue": "VALUE_LAND",
+      "improvementValue": "VALUE_BLDG"
+    }
+  },
+  {
+    "id": "north-carolina",
+    "name": "North Carolina statewide parcels (NC OneMap)",
+    "type": "arcgis",
+    "url": "https://services.nconemap.gov/secure/rest/services/NC1Map_Parcels/MapServer/1",
+    "bbox": [
+      -84.33,
+      33.84,
+      -75.4,
+      36.59
+    ],
+    "priority": 50,
+    "attribution": "NC OneMap / NC Center for Geographic Information and Analysis; county assessors",
+    "homepage": "https://www.nconemap.gov",
+    "fields": {
+      "apn": "parno",
+      "address": {
+        "join": [
+          "siteadd",
+          "sunit",
+          "scity",
+          "sstate",
+          "szip"
+        ],
+        "sep": ", "
+      },
+      "owner": {
+        "join": [
+          "ownname",
+          "ownname2"
+        ],
+        "sep": "; "
+      },
+      "mailing": {
+        "join": [
+          "mailadd",
+          "munit",
+          "mcity",
+          "mstate",
+          "mzip"
+        ],
+        "sep": ", "
+      },
+      "county": "cntyname",
+      "landUse": [
+        "parusedesc",
+        "parusecode"
+      ],
+      "acres": "gisacres",
+      "yearBuilt": "structyear",
+      "landValue": "landval",
+      "improvementValue": "improvval",
+      "totalValue": "parval",
+      "saleDate": "saledate",
+      "legal": "legdecfull"
+    }
+  },
+  {
+    "id": "florida",
+    "name": "Florida statewide parcels (Dept. of Revenue)",
+    "type": "arcgis",
+    "url": "https://services9.arcgis.com/Gh9awoU677aKree0/arcgis/rest/services/Florida_Statewide_Cadastral/FeatureServer/0",
+    "bbox": [
+      -87.64,
+      24.4,
+      -79.97,
+      31.01
+    ],
+    "priority": 50,
+    "timeout": 45,
+    "attribution": "Florida Department of Revenue / Florida Geographic Information Office; county property appraisers",
+    "homepage": "https://geodata.floridagio.gov",
+    "fields": {
+      "apn": "PARCEL_ID",
+      "address": {
+        "join": [
+          "PHY_ADDR1",
+          "PHY_ADDR2",
+          "PHY_CITY",
+          "PHY_ZIPCD"
+        ],
+        "sep": ", "
+      },
+      "owner": "OWN_NAME",
+      "mailing": {
+        "join": [
+          "OWN_ADDR1",
+          "OWN_ADDR2",
+          "OWN_CITY",
+          "OWN_STATE_",
+          "OWN_ZIPCD"
+        ],
+        "sep": ", "
+      },
+      "landUse": "DOR_UC",
+      "propertyClass": "PA_UC",
+      "yearBuilt": "ACT_YR_BLT",
+      "sqft": "TOT_LVG_AR",
+      "units": "NO_RES_UNT",
+      "landValue": "LND_VAL",
+      "totalValue": "JV",
+      "salePrice": "SALE_PRC1",
+      "saleDate": {
+        "join": [
+          "SALE_YR1",
+          "SALE_MO1"
+        ],
+        "sep": "-"
+      },
+      "legal": "S_LEGAL",
+      "taxDistrict": "TAX_AUTH_C"
+    },
+    "signals": {
+      "homesteadValue": "JV_HMSTD"
+    }
+  },
+  {
+    "id": "utah",
+    "name": "Utah statewide parcels (UGRC)",
+    "type": "arcgis",
+    "url": "https://services1.arcgis.com/99lidPhWCzftIe9K/arcgis/rest/services/UtahStatewideParcels/FeatureServer/0",
+    "bbox": [
+      -114.06,
+      36.99,
+      -109.04,
+      42.01
+    ],
+    "priority": 50,
+    "attribution": "Utah Geospatial Resource Center; county recorders and assessors",
+    "homepage": "https://gis.utah.gov",
+    "linkFields": [
+      "CoParcel_URL"
+    ],
+    "fields": {
+      "apn": "PARCEL_ID",
+      "address": {
+        "join": [
+          "PARCEL_ADD",
+          "PARCEL_CITY",
+          "PARCEL_ZIP"
+        ],
+        "sep": ", "
+      },
+      "county": "County",
+      "propertyClass": "OWN_TYPE"
+    }
+  },
+  {
+    "id": "virginia",
+    "name": "Virginia statewide parcels (VGIN)",
+    "type": "arcgis",
+    "url": "https://vginmaps.vdem.virginia.gov/arcgis/rest/services/VA_Base_Layers/VA_Parcels/FeatureServer/0",
+    "bbox": [
+      -83.68,
+      36.54,
+      -75.24,
+      39.47
+    ],
+    "priority": 50,
+    "attribution": "Virginia Geographic Information Network; local assessors",
+    "homepage": "https://vgin.vdem.virginia.gov",
+    "fields": {
+      "apn": "PARCELID",
+      "county": "LOCALITY"
+    }
+  },
+  {
+    "id": "new-york",
+    "name": "New York statewide tax parcels (NYS GIS)",
+    "type": "arcgis",
+    "enabled": false,
+    "_note": "Service was returning 'not started' on 2026-12-07. Flip enabled to true to retry.",
+    "url": "https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Tax_Parcels_Public/MapServer/1",
+    "bbox": [
+      -79.77,
+      40.48,
+      -71.78,
+      45.02
+    ],
+    "priority": 50,
+    "attribution": "NYS GIS Program Office; county real property offices",
+    "homepage": "https://gis.ny.gov",
+    "fields": {
+      "apn": "PRINT_KEY",
+      "address": {
+        "join": [
+          "PARCEL_ADDR",
+          "CITYTOWN_NAME"
+        ],
+        "sep": ", "
+      },
+      "owner": "PRIMARY_OWNER",
+      "mailing": {
+        "join": [
+          "MAIL_ADDR",
+          "MAIL_CITY",
+          "MAIL_STATE",
+          "MAIL_ZIP"
+        ],
+        "sep": ", "
+      },
+      "landUse": "PROP_CLASS",
+      "acres": "ACRES",
+      "landValue": "LAND_AV",
+      "totalValue": "TOTAL_AV",
+      "county": "COUNTY_NAME"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+# Fly.io: `fly launch --copy-config --no-deploy` in the parcel-explorer folder, then `fly deploy`.
+# Then: fly volumes create data --size 3 ; fly secrets set SITE_PASSWORD=... (optional)
+# Domain: fly certs add connorcarto.com ; fly certs add www.connorcarto.com ; add the A/AAAA/CNAME records it prints.
+app = "parcel-explorer"
+primary_region = "ord"
+
+[build]
+  dockerfile = "deploy/Dockerfile"
+
+[env]
+  PORT = "8080"
+  BASE_PATH = "/parcels"   # the app lives at connorcarto.com/parcels; "/" serves web/landing.html
+  HOST = "0.0.0.0"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"           # the Warren supplement index needs ~400 MB when loaded
+
+[mounts]
+  source = "data"
+  destination = "/app/data"

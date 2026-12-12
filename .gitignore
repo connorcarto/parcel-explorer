@@ -1,0 +1,9 @@
+# Keep the county bulk archive out of the repository; the compact SQLite built from it is committed instead.
+data/warren/DownloadData.zip
+data/**/*.cache.pickle
+data/**/*.sqlite.tmp
+cache/
+mac/build/
+__pycache__/
+.env
+.DS_Store

@@ -9,11 +9,44 @@ import MapKit
 ///   the centre line, which on a half-open Duo is the hinge.
 enum Layout: Equatable { case sheet, sideBySide, stacked }
 
+/// Where the record panel sits and how big it is on a wide window. Remembered
+/// across launches; a fraction of 0.5 means "half the window", which on the Duo
+/// is the fold.
+@MainActor @Observable
+final class PanelLayout {
+    var onRight: Bool { didSet { UserDefaults.standard.set(onRight, forKey: "panel.onRight") } }
+    var fraction: Double { didSet { UserDefaults.standard.set(fraction, forKey: "panel.fraction") } }   // of the window's width or height
+    var hidden = false
+    static let minPanel: CGFloat = 300
+    static let minMap: CGFloat = 240
+
+    init() {
+        onRight = UserDefaults.standard.object(forKey: "panel.onRight") as? Bool ?? true
+        fraction = UserDefaults.standard.object(forKey: "panel.fraction") as? Double ?? 0.5
+    }
+
+    func size(in total: CGFloat) -> CGFloat {
+        min(max(total * fraction, Self.minPanel), total - Self.minMap)
+    }
+
+    /// Sets the panel size from a drag, snapping to the centre line (the hinge on a Duo).
+    func set(size: CGFloat, in total: CGFloat) -> Bool {
+        var f = min(max(size, Self.minPanel), total - Self.minMap) / total
+        let snapped = abs(f - 0.5) * total < 22
+        if snapped { f = 0.5 }
+        fraction = f
+        return snapped
+    }
+}
+
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var hSize
     @State private var sheetDetent: PresentationDetent = .fraction(0.42)
     @State private var hinge: HingePosture = .none
+    @State private var panel = PanelLayout()
+    @State private var dragStart: CGFloat?
+    @State private var snapTick = 0
 
     /// Which arrangement fits this window. A half-open Duo held like a laptop
     /// (hinge horizontal, window taller than wide) gets the map on the upper
@@ -33,25 +66,46 @@ struct ContentView: View {
             ZStack {
                 switch layout {
                 case .sideBySide:
+                    let w = panel.size(in: geo.size.width)
                     HStack(spacing: 0) {
-                        MapPane()
-                            .frame(width: geo.size.width / 2)
-                        PanelColumn()
-                            .frame(maxWidth: .infinity)
+                        if !panel.onRight, !panel.hidden {
+                            PanelColumn(controls: controls).frame(width: w)
+                            handle(axis: .horizontal, total: geo.size.width, invert: false)
+                        }
+                        MapPane().frame(maxWidth: .infinity)
+                        if panel.onRight, !panel.hidden {
+                            handle(axis: .horizontal, total: geo.size.width, invert: true)
+                            PanelColumn(controls: controls).frame(width: w)
+                        }
                     }
                 case .stacked:
+                    let h = panel.size(in: geo.size.height)
                     VStack(spacing: 0) {
-                        MapPane()
-                            .frame(height: geo.size.height / 2)
-                        PanelColumn()
-                            .frame(maxHeight: .infinity)
+                        MapPane().frame(maxHeight: .infinity)
+                        if !panel.hidden {
+                            handle(axis: .vertical, total: geo.size.height, invert: true)
+                            PanelColumn(controls: controls).frame(height: h)
+                        }
                     }
                 case .sheet:
                     MapPane()
                 }
             }
+            .overlay(alignment: panel.onRight ? .topTrailing : .topLeading) {
+                if split, panel.hidden {
+                    Button { withAnimation(.smooth(duration: 0.35)) { panel.hidden = false } } label: {
+                        Label("Show record", systemImage: panel.onRight ? "sidebar.trailing" : "sidebar.leading")
+                            .labelStyle(.iconOnly)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .padding(12)
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
             .background(HingeObserver { hinge = $0 }.frame(width: 1, height: 1).allowsHitTesting(false))
             .animation(.smooth(duration: 0.4), value: layout)
+            .sensoryFeedback(.alignment, trigger: snapTick)
             .sheet(isPresented: .constant(!split)) {
                 PanelSheet()
                     .presentationDetents([.height(96), .fraction(0.42), .large], selection: $sheetDetent)
@@ -70,15 +124,84 @@ struct ContentView: View {
                 .presentationDetents([.medium])
         }
     }
+
+    /// The sidebar's own controls, shown beside its search field on wide windows.
+    private var controls: PanelControls {
+        PanelControls(
+            onRight: panel.onRight,
+            move: { withAnimation(.smooth(duration: 0.4)) { panel.onRight.toggle() } },
+            reset: { withAnimation(.smooth(duration: 0.3)) { panel.fraction = 0.5 } },
+            hide: { withAnimation(.smooth(duration: 0.35)) { panel.hidden = true } })
+    }
+
+    /// The seam between map and record: a glass grip you drag to resize. It snaps
+    /// to the centre, which on a Duo is the hinge.
+    private func handle(axis: Axis, total: CGFloat, invert: Bool) -> some View {
+        let horizontal = axis == .horizontal
+        return ZStack {
+            Color.clear
+            Capsule()
+                .fill(.secondary.opacity(0.55))
+                .frame(width: horizontal ? 5 : 44, height: horizontal ? 44 : 5)
+                .padding(4)
+                .glassEffect(.regular, in: .capsule)
+        }
+        .frame(width: horizontal ? 18 : nil, height: horizontal ? nil : 18)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { g in
+                    if dragStart == nil { dragStart = panel.size(in: total) }
+                    let delta = horizontal ? g.translation.width : g.translation.height
+                    let proposed = (dragStart ?? 0) + (invert ? -delta : delta)
+                    let wasSnapped = panel.fraction == 0.5
+                    if panel.set(size: proposed, in: total), !wasSnapped { snapTick += 1 }
+                }
+                .onEnded { _ in dragStart = nil }
+        )
+        .accessibilityLabel("Resize the record panel")
+        .accessibilityAdjustableAction { direction in
+            let step: CGFloat = direction == .increment ? 40 : -40
+            _ = panel.set(size: panel.size(in: total) + step, in: total)
+        }
+    }
+}
+
+struct PanelControls {
+    var onRight: Bool
+    var move: () -> Void
+    var reset: () -> Void
+    var hide: () -> Void
 }
 
 /// The right half on a wide window: search on top, then the record.
 struct PanelColumn: View {
     @Environment(AppModel.self) private var model
+    var controls: PanelControls? = nil
 
     var body: some View {
         VStack(spacing: 0) {
-            SearchBar().padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
+            HStack(spacing: 8) {
+                SearchBar()
+                if let c = controls {
+                    GlassEffectContainer(spacing: 6) {
+                        HStack(spacing: 6) {
+                            Menu {
+                                Button { c.move() } label: {
+                                    Label(c.onRight ? "Move to the left" : "Move to the right", systemImage: c.onRight ? "arrow.left.to.line" : "arrow.right.to.line")
+                                }
+                                Button { c.reset() } label: { Label("Split at the centre", systemImage: "rectangle.split.2x1") }
+                            } label: {
+                                Label("Sidebar", systemImage: c.onRight ? "sidebar.trailing" : "sidebar.leading").labelStyle(.iconOnly)
+                            }
+                            Button { c.hide() } label: { Label("Hide the record", systemImage: "rectangle.expand.diagonal").labelStyle(.iconOnly) }
+                        }
+                        .buttonStyle(.glass)
+                        .controlSize(.regular)
+                    }
+                }
+            }
+            .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 6)
             ScrollView {
                 PanelBody().padding(.horizontal, 16).padding(.bottom, 24)
             }

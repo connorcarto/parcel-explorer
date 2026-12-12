@@ -342,8 +342,12 @@ The layout follows the window, never the device:
 
 - compact width (any iPhone upright, the closed iPhone Duo): the map fills the
   window and the record rides in a bottom sheet with three detents;
-- regular width of 700 points or more (the open Duo, iPad, split view): map on
-  the left half, record on the right half, split exactly on the centre line;
+- regular width of 700 points or more (the open Duo, iPad, split view): map
+  and record side by side. The seam is a glass grip you drag to resize, and it
+  snaps to the centre line with a tick of haptics, which on the Duo is the
+  hinge. The sidebar menu moves the record to the other side or re-centres it,
+  and a button hides it so the map has the whole screen (a glass button brings
+  it back). Side and width are remembered;
 - a half-open Duo (UIKit's `UIHingeInteraction`, iOS 27.1) held like a laptop:
   map on the upper half, record on the lower half, so the fold is the seam.
 

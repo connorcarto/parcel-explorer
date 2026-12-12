@@ -2100,6 +2100,13 @@ class Handler(BaseHTTPRequestHandler):
         """Map the request path to the app's own path space, honouring BASE_PATH.
         Returns None (after responding) when the request is outside the app."""
         if not BASE_PATH:
+            # Served at the root (parcels.connorcarto.com) but reached through a
+            # forwarder that keeps the /parcels path: fold it back to the root.
+            if path == "/parcels" or path.startswith("/parcels/"):
+                self.send_response(302)
+                self.send_header("Location", "/" + path[len("/parcels/"):] if path.startswith("/parcels/") else "/")
+                self.end_headers()
+                return None
             return path
         if path == BASE_PATH:
             self.send_response(302)

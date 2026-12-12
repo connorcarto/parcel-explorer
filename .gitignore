@@ -4,6 +4,7 @@ data/**/*.cache.pickle
 data/**/*.sqlite.tmp
 cache/
 mac/build/
+ios/build/
 __pycache__/
 .env
 .DS_Store

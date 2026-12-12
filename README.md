@@ -326,6 +326,34 @@ this machine; it did after signing with the identity). `PARCEL_SERVER_DIR`
 overrides the server location, `SIGN_IDENTITY` the certificate. `mac/Package.swift`
 lets Xcode open the sources as a package for editing.
 
+## iPhone and iPad app (native Liquid Glass)
+
+`ios/` is a SwiftUI app for iPhone and iPad that talks to the hosted server
+(parcels.connorcarto.com by default; `SERVER_URL` or the `serverURL` default
+overrides it). Nothing from the web front end is reused: the map is Apple's,
+with realistic 3D buildings, the parcel outline and Look Around, and every
+control, sheet and card is the system's own Liquid Glass. It calls the same
+JSON routes as the page: parcel lookup, auditor details and the upkeep score
+as NDJSON streams with native progress bars, news search, owner logos, and the
+rate-limit unlock (a glass sheet that asks for the owner password and keeps
+the exemption cookie).
+
+The layout follows the window, never the device:
+
+- compact width (any iPhone upright, the closed iPhone Duo): the map fills the
+  window and the record rides in a bottom sheet with three detents;
+- regular width of 700 points or more (the open Duo, iPad, split view): map on
+  the left half, record on the right half, split exactly on the centre line;
+- a half-open Duo (UIKit's `UIHingeInteraction`, iOS 27.1) held like a laptop:
+  map on the upper half, record on the lower half, so the fold is the seam.
+
+`ios/build.sh` compiles it with `swiftc` for the simulator (no Xcode project;
+`--install` puts it on every booted simulator). It links against the iOS SDK
+sysroot and stamps the usual `DT*` keys, which matters: without them iOS runs
+the app letterboxed on the Duo's inner screen. Tested on the iPhone Duo in all
+three postures and on an iPhone 17 in dark mode. Historic aerials are not in
+the native app yet (the web app and the Mac app have them).
+
 ## Look and feel
 
 The interface is a "liquid glass" skin written in plain CSS, inspired by

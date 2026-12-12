@@ -133,6 +133,7 @@ and records the evidence it used; the card lists them under *How it was scored*.
 | Compared with neighbors | building valued under 40 % of the median for similar parcels nearby (+10), under 65 % (+5) | above the median (−4) | +10 / −4 |
 | Map data (OpenStreetMap) | features on the parcel tagged abandoned, disused, vacant or ruins (+12); buildings mapped as demolished (+10); construction or brownfield land use (+3); a Wikipedia article for a landmark on the parcel written in the past tense or describing it as closed or former (+12) | — | +20 |
 | News coverage | headlines about the property (searched by landmark name, else street address plus town) that read as distress: abandoned, shuttered, demolition, lawsuits, foreclosure, fire, blight (+25 when a recent headline says it outright, +15 when two or more read as distress, +8 for one, +4 for an old one) | renewal coverage: reopening, renovation, redevelopment (−6, or −3 when distress coverage exists too) | +25 / −6 |
+| Police & fire calls | public dispatch feeds for the past year: fire-type calls on the parcel (+6 each, up to +14), trespassing/vandalism/break-ins on it (+2.5 each, up to +10), calls mentioning a vacant or squatted building (+4 each, up to +8), repeated disorder calls (up to +6); block-level counts at half weight | two or more medical calls at a home with nothing else (−3) | +15 / −3 |
 | Photo assessment (AI) | Claude reads current and older aerial imagery, the auditor's photos and Street View: derelict (+35 at confidence ≥ 0.6, else +20), declining (+12) | maintained (−10) | +35 / −10 |
 
 **Direct evidence outranks paperwork.** Some factors are first-hand: a headline
@@ -209,6 +210,26 @@ endpoints accept `newsQuery` to score with a custom search.
 same payloads as newline-delimited JSON, preceded by `{"progress": {step, done,
 total}}` lines as each auditor tab is fetched or each evidence source is read;
 the panel's progress bars are driven by these.
+
+## Police and fire calls
+
+`incidents.json` lists public computer-aided-dispatch feeds (Socrata datasets;
+to start, Cincinnati Police calls for service and Cincinnati Fire/EMS incidents,
+updated daily and about weekly respectively). `POST /api/incidents` with the
+parcel pulls a year of calls around it and returns them newest first with counts
+for the last day, week, month and year. Addresses in these feeds are published
+to the hundred block, so each call is matched by its coordinates: inside the
+boundary is "on this parcel", within 45 m of it is "on this block". Call types
+are classified (fire, alarm, medical, property crime, disorder, traffic, admin)
+from the dispatch text.
+
+The page and the iOS app show the list under a Day / Week / Month / Year switch.
+The score gains a "Police & fire calls" factor (up to +15): fire-type calls on
+the parcel, trespassing/vandalism/break-ins, and calls that mention a vacant or
+squatted building count against it; repeated medical calls at a home count
+slightly for it (someone lives there). Outside a feed's area the factor is
+"unknown" and the section says so. Add a feed by appending to `incidents.json`
+with its field names and service-area bbox.
 
 ## Local supplements (county bulk exports)
 

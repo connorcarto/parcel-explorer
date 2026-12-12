@@ -81,13 +81,19 @@ button, input, select { font: inherit; color: inherit; }
   backdrop-filter: blur(var(--blur-small)) saturate(185%) brightness(1.06);
 }
 /* Lens bend at the rim: an SVG displacement map stretched over the element.
-   Chromium applies it; browsers that reject url() in backdrop-filter keep the
-   plain blur declared above. */
-.topbar, .map-picker, .search-results {
+   Only Chromium renders url() inside backdrop-filter; WebKit accepts the syntax
+   but then paints no backdrop effect at all (no blur either), so app.js adds the
+   "refract" class to <html> only where it is known to work and everyone else
+   keeps the plain blur declared above. */
+html.refract .topbar, html.refract .map-picker, html.refract .search-results {
   -webkit-backdrop-filter: url(#lg-refract) blur(var(--blur-small)) saturate(185%) brightness(1.06);
   backdrop-filter: url(#lg-refract) blur(var(--blur-small)) saturate(185%) brightness(1.06);
 }
 .panel {
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(190%) brightness(1.08);
+  backdrop-filter: blur(var(--blur)) saturate(190%) brightness(1.08);
+}
+html.refract .panel {
   -webkit-backdrop-filter: url(#lg-refract) blur(var(--blur)) saturate(190%) brightness(1.08);
   backdrop-filter: url(#lg-refract) blur(var(--blur)) saturate(190%) brightness(1.08);
 }
@@ -95,11 +101,15 @@ button, input, select { font: inherit; color: inherit; }
     -webkit-backdrop-filter: blur(var(--blur-small)) saturate(160%) brightness(0.9);
     backdrop-filter: blur(var(--blur-small)) saturate(160%) brightness(0.9);
   }
-:root[data-theme="dark"] .topbar, :root[data-theme="dark"] .map-picker, :root[data-theme="dark"] .search-results {
+:root.refract[data-theme="dark"] .topbar, :root.refract[data-theme="dark"] .map-picker, :root.refract[data-theme="dark"] .search-results {
     -webkit-backdrop-filter: url(#lg-refract) blur(var(--blur-small)) saturate(160%) brightness(0.9);
     backdrop-filter: url(#lg-refract) blur(var(--blur-small)) saturate(160%) brightness(0.9);
   }
 :root[data-theme="dark"] .panel {
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(160%) brightness(0.85);
+    backdrop-filter: blur(var(--blur)) saturate(160%) brightness(0.85);
+  }
+:root.refract[data-theme="dark"] .panel {
     -webkit-backdrop-filter: url(#lg-refract) blur(var(--blur)) saturate(160%) brightness(0.85);
     backdrop-filter: url(#lg-refract) blur(var(--blur)) saturate(160%) brightness(0.85);
   }

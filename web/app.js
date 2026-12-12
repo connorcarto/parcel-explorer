@@ -115,6 +115,13 @@ applyTheme();
 (function drawRefractionMap() {
   const el = document.getElementById('lg-refract-map');
   if (!el) return;
+  // WebKit (Safari, the Mac app's web view) parses url() in backdrop-filter but
+  // then renders no backdrop effect at all, leaving the glass clear instead of
+  // frosted. Chromium is the engine that draws it, so only there do we opt in;
+  // everyone else keeps the plain blur from style.css.
+  const chromium = /Chrom(e|ium)\//.test(navigator.userAgent);
+  if (!chromium || !window.CSS || !CSS.supports('backdrop-filter', 'url(#x)')) return;
+  document.documentElement.classList.add('refract');
   const N = 256, band = 0.16;               // rim band as a fraction of the shorter side
   const c = document.createElement('canvas');
   c.width = c.height = N;

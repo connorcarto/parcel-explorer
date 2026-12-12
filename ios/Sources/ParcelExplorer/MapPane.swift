@@ -7,9 +7,29 @@ struct MapPane: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var hSize
 
+    @State private var narrow = false
+
     var body: some View {
         @Bindable var model = model
-        MapReader { proxy in
+        GeometryReader { geo in
+            ZStack {
+                if model.showAerials {
+                    AerialsPane()
+                        .transition(.opacity)
+                } else {
+                    map3D
+                }
+            }
+            .animation(.smooth(duration: 0.35), value: model.showAerials)
+            .overlay(alignment: .topLeading) { toolbar.padding(.horizontal, 12).padding(.top, 8) }
+            .onAppear { narrow = geo.size.width < 560 }
+            .onChange(of: geo.size.width) { _, w in narrow = w < 560 }
+        }
+    }
+
+    private var map3D: some View {
+        @Bindable var model = model
+        return MapReader { proxy in
             Map(position: $model.camera, interactionModes: .all) {
                 if let p = model.parcel {
                     ForEach(Array(p.polygons.enumerated()), id: \.offset) { _, ring in
@@ -45,19 +65,24 @@ struct MapPane: View {
             }
             .ignoresSafeArea()   // the map runs under the status bar and home indicator; the controls below do not
         }
-        .overlay(alignment: .topLeading) { toolbar.padding(.horizontal, 12).padding(.top, 8) }
     }
 
     private var toolbar: some View {
         @Bindable var model = model
         return GlassEffectContainer(spacing: 10) {
             HStack(spacing: 8) {
+                Toggle(isOn: Binding(get: { model.showAerials }, set: { on in if on { model.showAerials = true } else { model.leaveAerials() } })) {
+                    Label("Historic aerials", systemImage: "clock.arrow.circlepath")
+                        .labelStyle(.iconOnly)
+                }
+                .toggleStyle(.button)
+                if !model.showAerials {
                 Menu {
                     Picker("Map style", selection: $model.style) {
                         ForEach(MapStyleChoice.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
                     }
                 } label: {
-                    if hSize == .compact {
+                    if hSize == .compact || narrow {
                         Label(model.style.title, systemImage: "square.3.layers.3d").labelStyle(.iconOnly)
                     } else {
                         Label(model.style.title, systemImage: "square.3.layers.3d")
@@ -70,6 +95,7 @@ struct MapPane: View {
                     .labelStyle(.iconOnly)
                 Button { model.lookStraightDown() } label: { Label("Top-down", systemImage: "arrow.down.to.line") }
                     .labelStyle(.iconOnly)
+                }
             }
             .buttonStyle(.glass)
             .controlSize(.regular)

@@ -351,12 +351,19 @@ The layout follows the window, never the device:
 - a half-open Duo (UIKit's `UIHingeInteraction`, iOS 27.1) held like a laptop:
   map on the upper half, record on the lower half, so the fold is the seam.
 
+Historic aerials are a second map mode (the clock button): a flat MapKit view
+with one of the server's imagery layers drawn over current satellite tiles and
+a glass year control (older / newer, or a menu grouped by source). Esri Wayback
+layers are plain XYZ tiles; county and state services without a Web Mercator
+cache are drawn through an `MKTileOverlay` that asks the ArcGIS export endpoint
+for each 256-pixel tile's bounding box in EPSG:3857, which replaces the web
+app's client-side State Plane reprojection.
+
 `ios/build.sh` compiles it with `swiftc` for the simulator (no Xcode project;
 `--install` puts it on every booted simulator). It links against the iOS SDK
 sysroot and stamps the usual `DT*` keys, which matters: without them iOS runs
 the app letterboxed on the Duo's inner screen. Tested on the iPhone Duo in all
-three postures and on an iPhone 17 in dark mode. Historic aerials are not in
-the native app yet (the web app and the Mac app have them).
+three postures and on an iPhone 17 in dark mode.
 
 ## Look and feel
 

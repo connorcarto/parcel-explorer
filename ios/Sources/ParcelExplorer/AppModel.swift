@@ -66,6 +66,15 @@ final class AppModel {
     var lookAroundScene: MKLookAroundScene?
     var showLookAround = true
 
+    // Historic aerials (2D map with county / state / Wayback tiles)
+    var showAerials = false { didSet { if showAerials { Task { await loadImagery() } } } }
+    var imagery: [ImageryLayer] = []
+    var imageryError: String?
+    var imageryBusy = false
+    var selectedImagery: ImageryLayer?
+    var aerialCenter: CLLocationCoordinate2D?      // where the 2D map is looking, so the 3D camera can follow
+    private var imageryLoadedAt: CLLocationCoordinate2D?
+
     // Record
     var record: ParcelRecord?
     var lookupError: String?
@@ -275,7 +284,66 @@ final class AppModel {
         unlockContinuation?.resume(returning: false); unlockContinuation = nil
     }
 
+    // MARK: Historic aerials
+
+    /// The point the aerial list should describe: the parcel, else the map centre.
+    private var imageryPoint: CLLocationCoordinate2D? {
+        parcel?.center ?? aerialCenter ?? camera.camera?.centerCoordinate
+    }
+
+    func loadImagery(force: Bool = false) async {
+        guard let p = imageryPoint else { return }
+        if !force, let at = imageryLoadedAt, Self.distance(at, p) < 8_000, !imagery.isEmpty { return }
+        imageryBusy = true
+        defer { imageryBusy = false }
+        do {
+            let layers = try await api.imagery(at: p).filter(\.canDraw)
+            imagery = layers
+            imageryLoadedAt = p
+            imageryError = nil
+            if let sel = selectedImagery, let same = layers.first(where: { $0.id == sel.id }) { selectedImagery = same }
+            else { selectedImagery = layers.first }
+        } catch {
+            imageryError = error.localizedDescription
+        }
+    }
+
+    /// Called as the 2D map settles; refreshes the layer list when it has moved far.
+    func aerialMapMoved(to c: CLLocationCoordinate2D) {
+        aerialCenter = c
+        if let at = imageryLoadedAt, Self.distance(at, c) > 8_000, parcel == nil { Task { await loadImagery() } }
+    }
+
+    /// Layers sorted newest first, as the picker lists them.
+    var imageryByYear: [ImageryLayer] {
+        // Newest first; within a year the local county/state flight before the nationwide Wayback capture.
+        imagery.sorted {
+            if $0.year != $1.year { return $0.year > $1.year }
+            let a = $0.id.hasPrefix("wayback"), b = $1.id.hasPrefix("wayback")
+            if a != b { return !a }
+            return $0.group < $1.group
+        }
+    }
+
+    func stepImagery(_ delta: Int) {
+        let list = imageryByYear
+        guard !list.isEmpty else { return }
+        let i = list.firstIndex { $0.id == selectedImagery?.id } ?? 0
+        selectedImagery = list[min(max(i + delta, 0), list.count - 1)]
+    }
+
+    static func distance(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> CLLocationDistance {
+        CLLocation(latitude: a.latitude, longitude: a.longitude).distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
+    }
+
     // MARK: Camera
+
+    func leaveAerials() {
+        showAerials = false
+        if let c = aerialCenter, parcel == nil, let cam = camera.camera {
+            camera = .camera(MapCamera(centerCoordinate: c, distance: cam.distance, heading: cam.heading, pitch: cam.pitch))
+        }
+    }
 
     func flyToParcel() {
         guard let p = parcel else { return }

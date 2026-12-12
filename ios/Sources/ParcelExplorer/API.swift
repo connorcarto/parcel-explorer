@@ -81,6 +81,10 @@ final class APIClient: Sendable {
         try await get(SearchResponse.self, "api/search", query: ["q": q]).results
     }
 
+    func imagery(at c: CLLocationCoordinate2D) async throws -> [ImageryLayer] {
+        try await get(ImageryResponse.self, "api/imagery", query: ["lat": String(c.latitude), "lng": String(c.longitude)]).layers
+    }
+
     func news(for rec: ParcelRecord, q: String?) async throws -> NewsResult {
         try await get(NewsResult.self, "api/news", body: NewsBody(parcel: rec, q: q))
     }

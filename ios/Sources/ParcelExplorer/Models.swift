@@ -194,3 +194,28 @@ struct LogoResult: Codable, Hashable, Sendable {
 }
 
 extension String { var nilIfEmpty: String? { isEmpty ? nil : self } }
+
+/// One historic aerial layer from GET /api/imagery.
+struct ImageryLayer: Codable, Hashable, Sendable, Identifiable {
+    var id: String
+    var label: String
+    var year: Int
+    var group: String
+    var attribution: String?
+    var mode: String            // "tile" | "tile-reproject" | "export"
+    var date: String?
+    var kind: String?           // "imageserver" | "mapserver"
+    var exportUrl: String?
+    var tileUrl: String?
+    var minZoom: Int?
+    var maxZoom: Int?
+
+    /// Short name for the year chip: "2004 · Franklin County".
+    var shortGroup: String {
+        group.replacingOccurrences(of: "Esri World Imagery archive (nationwide)", with: "Esri Wayback")
+            .replacingOccurrences(of: " (nationwide)", with: "")
+    }
+    var isXYZ: Bool { mode == "tile" && tileUrl != nil }
+    var canDraw: Bool { isXYZ || exportUrl != nil }
+}
+struct ImageryResponse: Codable, Sendable { var layers: [ImageryLayer] }

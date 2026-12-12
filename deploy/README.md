@@ -14,10 +14,12 @@ putting a proxy in front of it. The three workable routes:
   `deploy/render.yaml`, at https://parcel-explorer-ak05.onrender.com. Render is
   not connected to GitHub, so after a push use the service's *Manual Deploy >
   Deploy latest commit* button (or connect GitHub for auto-deploy).
-- `.github/workflows/keep-warm.yml` requests `/api/sources` every 10 minutes so
-  the free instance never idles out (Render stops it after ~15 quiet minutes and
-  the next visitor would wait 30-50 s). GitHub pauses the schedule after 60 days
-  without a commit; a push or "Enable workflow" in the Actions tab resumes it.
+- Two keep-warm mechanisms, either of which is enough: `KEEP_WARM_URL` on the
+  service makes the server request its own public URL every 10 minutes, and
+  `.github/workflows/keep-warm.yml` pings `/api/sources` on a 10-minute cron as a
+  backup (GitHub's cron can lag or pause after 60 days without a commit). Render
+  stops a free instance after ~15 quiet minutes and the next visitor would wait
+  30-50 s otherwise.
 - `parcels.connorcarto.com`: CNAME to the Render hostname at Squarespace
   Domains; verified in Render, certificate issued.
 - `connorcarto.com` is parked in Squarespace Domains (no website attached) with
@@ -100,6 +102,7 @@ Environment variables the server understands:
 | `BASE_PATH` | mount path such as `/parcels` (empty = root) |
 | `SITE_PASSWORD`, `SITE_USER` | when set, the whole app asks for a sign-in (HTTP basic auth) |
 | `RATE_LIMIT` | expensive calls allowed per IP per 10 minutes (30; 0 disables; 60 on the live service) |
+| `KEEP_WARM_URL` | when set, the server requests this URL (its own public address) every 10 minutes to keep a free instance awake |
 | `BYPASS_PASSWORD` | when set, the "Request limit reached" prompt accepts it and the browser gets a year-long exemption cookie; change it to sign every browser out |
 | `GOOGLE_MAPS_API_KEY`, `REGRID_API_KEY`, `ANTHROPIC_API_KEY` | optional features |
 

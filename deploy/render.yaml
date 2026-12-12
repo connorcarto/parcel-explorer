@@ -15,6 +15,8 @@ services:
         value: ""              # served at the root of parcels.connorcarto.com
       - key: RATE_LIMIT
         value: "60"
+      - key: KEEP_WARM_URL
+        value: https://parcels.connorcarto.com/api/sources   # the server pings itself every 10 min so the free instance stays up
       # BYPASS_PASSWORD: set it in the dashboard (Environment tab), not here. A
       # browser that enters it on the "Request limit reached" prompt is exempt
       # from RATE_LIMIT. Add SITE_PASSWORD the same way to require a sign-in.

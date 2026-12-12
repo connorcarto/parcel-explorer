@@ -63,6 +63,8 @@ SITE_PASSWORD = os.environ.get("SITE_PASSWORD", "")               # optional HTT
 SITE_USER = os.environ.get("SITE_USER", "parcels")
 RATE_LIMIT = int(os.environ.get("RATE_LIMIT", "30"))              # expensive calls per IP per 10 minutes (0 = off)
 BYPASS_PASSWORD = os.environ.get("BYPASS_PASSWORD", "")           # optional: lifts the rate limit for a browser that enters it
+KEEP_WARM_URL = os.environ.get("KEEP_WARM_URL", "")               # optional: a public URL of this server to request every 10 min
+                                                                  # (keeps a free Render instance from idling out)
 
 
 # ----------------------------------------------------------------------------
@@ -2672,8 +2674,27 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_bytes(body, ctype, cache="no-cache")
 
 
+def keep_warm():
+    """Requests the server's own public URL every 10 minutes. Hosts that stop idle
+    free instances count that as traffic, so the next visitor skips the cold start."""
+    def loop():
+        time.sleep(60)
+        while True:
+            try:
+                req = urllib.request.Request(KEEP_WARM_URL, headers={"User-Agent": UA + " keep-warm"})
+                with urllib.request.urlopen(req, timeout=60, context=SSL_CONTEXT) as r:
+                    r.read(512)
+            except Exception as exc:
+                sys.stderr.write("keep-warm: %s\n" % exc)
+            time.sleep(600)
+    threading.Thread(target=loop, name="keep-warm", daemon=True).start()
+
+
 def main():
     mimetypes.add_type("application/javascript", ".js")
+    if KEEP_WARM_URL:
+        keep_warm()
+        print(f"  Keep-warm: requesting {KEEP_WARM_URL} every 10 minutes")
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True
     print(f"Parcel Explorer  ->  http://{'localhost' if HOST in ('127.0.0.1', 'localhost') else HOST}:{PORT}{BASE_PATH}/")

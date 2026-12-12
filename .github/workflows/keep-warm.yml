@@ -1,0 +1,29 @@
+# Keeps the free Render instance awake. Render's free tier stops a web service
+# after about 15 minutes without requests and the next visitor then waits
+# 30-50 s for a cold start; a request every 10 minutes prevents that. Free on
+# both sides: GitHub Actions minutes are unmetered on public repositories, and
+# one always-on free Render service uses ~744 of the 750 instance hours a month.
+#
+# GitHub pauses scheduled workflows after 60 days without a commit; any push
+# (or a click on "Enable workflow" in the Actions tab) resumes it.
+name: Keep the site warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request the sources list
+        run: |
+          # --max-time covers a cold start if one happens anyway (e.g. right after a deploy).
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 120 --retry 2 --retry-delay 15 \
+            "https://parcels.connorcarto.com/api/sources")
+          echo "status $code"
+          test "$code" = "200"

@@ -1263,13 +1263,62 @@ def imagery_at(lat, lng):
 # ----------------------------------------------------------------------------
 # Geocoding (OpenStreetMap Nominatim) and Street View
 # ----------------------------------------------------------------------------
-def geocode(q):
+def geocode_nominatim(q):
     url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({
         "q": q, "format": "jsonv2", "countrycodes": "us", "limit": 6,
     })
     results = get_json(url, timeout=15)
     return [{"label": r.get("display_name"), "lat": float(r["lat"]), "lng": float(r["lon"]),
              "type": r.get("type")} for r in results]
+
+
+def geocode_census(q):
+    """US Census Bureau geocoder: street addresses only, no key, generous limits."""
+    url = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?" + urllib.parse.urlencode({
+        "address": q, "benchmark": "Public_AR_Current", "format": "json",
+    })
+    j = get_json(url, timeout=15)
+    out = []
+    for m in (j.get("result") or {}).get("addressMatches") or []:
+        c = m.get("coordinates") or {}
+        if "x" in c and "y" in c:
+            out.append({"label": m.get("matchedAddress"), "lat": float(c["y"]), "lng": float(c["x"]), "type": "address"})
+    return out[:6]
+
+
+def geocode_photon(q):
+    """Photon (komoot), an OpenStreetMap geocoder without Nominatim's per-IP policy: places and addresses."""
+    url = "https://photon.komoot.io/api/?" + urllib.parse.urlencode({"q": q, "limit": 6, "lang": "en"})
+    j = get_json(url, timeout=15)
+    out = []
+    for f in j.get("features") or []:
+        pr = f.get("properties") or {}
+        if (pr.get("countrycode") or "").upper() not in ("US", ""):
+            continue
+        coords = (f.get("geometry") or {}).get("coordinates") or []
+        if len(coords) < 2:
+            continue
+        parts = [pr.get("name"), " ".join(x for x in (pr.get("housenumber"), pr.get("street")) if x) or None,
+                 pr.get("city") or pr.get("town") or pr.get("village"), pr.get("county"), pr.get("state"), pr.get("postcode")]
+        label = ", ".join(dict.fromkeys(p for p in parts if p))
+        out.append({"label": label, "lat": float(coords[1]), "lng": float(coords[0]), "type": pr.get("osm_value") or pr.get("type")})
+    return out
+
+
+def geocode(q):
+    """Nominatim first; when it refuses this host (it blocks some cloud ranges) or
+    finds nothing, the Census Bureau's address geocoder, then Photon."""
+    errors = []
+    for fn in (geocode_nominatim, geocode_census, geocode_photon):
+        try:
+            res = fn(q)
+            if res:
+                return res
+        except Exception as exc:
+            errors.append(f"{fn.__name__[8:]}: {exc}")
+    if errors and len(errors) == 3:
+        raise urllib.error.URLError("; ".join(errors)[:200])
+    return []
 
 
 def bearing(lat1, lng1, lat2, lng2):

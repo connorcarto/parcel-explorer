@@ -762,6 +762,8 @@ function renderRecord(rec, tried) {
   });
 
   loadDetails(rec);
+
+  loadCalls(rec);
   loadOwnerLogo(rec);
 }
 
@@ -805,7 +807,6 @@ async function loadDetails(rec) {
   const box = $('#details');
   const id = field ? rec.attributes[field] : null;
   if (!field || !box || id === null || id === undefined || id === '') {
-    loadCalls(rec);
     loadScore(rec);  // nothing to scrape; score from the record alone
     return;
   }

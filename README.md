@@ -334,9 +334,11 @@ and so not used directly). The map runs full-bleed; the search bar, the record
 sheet, the map picker and the zoom and scale controls float over it as
 translucent frosted surfaces with a specular rim. The lens bend at each rim is
 an SVG `feDisplacementMap` filter (`#lg-refract` in `index.html`) whose
-displacement map `app.js` draws on a canvas at startup; Chromium applies it
-through `backdrop-filter: url()`, other browsers keep the plain blur, and
-browsers without backdrop filters fall back to solid surfaces. Cards inside the
+displacement map `app.js` draws on a canvas at startup. Only Chromium renders
+`url()` inside `backdrop-filter`; WebKit accepts the syntax but then paints no
+backdrop effect at all, so `app.js` adds the `refract` class to `<html>` on
+Chromium only and Safari, the Mac app's web view and Firefox keep the plain
+blur. Browsers without backdrop filters fall back to solid surfaces. Cards inside the
 sheet are simple translucent tiles, since a second blur over a frosted sheet
 adds nothing. The default appearance is an Apple-style dark palette over the
 satellite-with-labels basemap; the map picker's Appearance switch offers Dark,

@@ -8,6 +8,22 @@ Squarespace cannot run this server and cannot forward a path to another host,
 so `connorcarto.com/parcels` means taking the root domain off Squarespace, or
 putting a proxy in front of it. The three workable routes:
 
+## What is live (Dec 2026)
+
+- Render free web service `parcel-explorer` (region Oregon) from this repository's
+  `deploy/render.yaml`, at https://parcel-explorer-ak05.onrender.com. Render is
+  not connected to GitHub, so after a push use the service's *Manual Deploy >
+  Deploy latest commit* button (or connect GitHub for auto-deploy).
+- `parcels.connorcarto.com`: CNAME to the Render hostname at Squarespace
+  Domains; verified in Render, certificate issued.
+- `connorcarto.com` is parked in Squarespace Domains (no website attached) with
+  a forwarding rule: root -> https://parcels.connorcarto.com, temporary (302),
+  path forwarded. The server folds `/parcels` back to `/`, so
+  connorcarto.com/parcels reaches the app. `www` is not forwarded yet (its old
+  Squarespace record was removed when the domain was parked; add `www` to the
+  rule to cover it). Every Squarespace DNS or forwarding change asks for an
+  emailed verification code.
+
 ## Route S: Squarespace keeps the root, Render (free) runs the app at parcels.connorcarto.com
 
 The route to use when the Squarespace site stays live at `connorcarto.com`.

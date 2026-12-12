@@ -14,6 +14,10 @@ putting a proxy in front of it. The three workable routes:
   `deploy/render.yaml`, at https://parcel-explorer-ak05.onrender.com. Render is
   not connected to GitHub, so after a push use the service's *Manual Deploy >
   Deploy latest commit* button (or connect GitHub for auto-deploy).
+- `.github/workflows/keep-warm.yml` requests `/api/sources` every 10 minutes so
+  the free instance never idles out (Render stops it after ~15 quiet minutes and
+  the next visitor would wait 30-50 s). GitHub pauses the schedule after 60 days
+  without a commit; a push or "Enable workflow" in the Actions tab resumes it.
 - `parcels.connorcarto.com`: CNAME to the Render hostname at Squarespace
   Domains; verified in Render, certificate issued.
 - `connorcarto.com` is parked in Squarespace Domains (no website attached) with
